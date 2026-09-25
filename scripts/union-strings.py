@@ -14,6 +14,7 @@ It resolves every conflicted `strings.xml`, preserving each side's ordering, and
 Anchoring on the base version's line order means a key that both sides added is deduplicated
 deterministically rather than appearing twice.
 """
+import re
 import subprocess
 import sys
 
@@ -59,18 +60,34 @@ def parse_conflicts(text: str) -> tuple[list[str], list[tuple[list[str], list[st
     return clean, blocks
 
 
-def merge_block(ours: list[str], theirs: list[str]) -> list[str]:
-    """Ours first, then anything of theirs we do not already have.
+def key_of(line: str) -> str | None:
+    """The `name="…"` of a `<string>` line, or None for anything else."""
+    m = re.search(r'<string\s+name="([^"]+)"', line)
+    return m.group(1) if m else None
 
-    Order matters for readability only — the resource compiler does not care — but keeping our
-    order makes the diff against our branch minimal, which is what a later rebase wants.
+
+def merge_block(ours: list[str], theirs: list[str]) -> list[str]:
+    """Ours first, then their lines we do not already have.
+
+    Deduplication is by **resource key**, not by line text. Both sides frequently add the same key
+    at different positions in the file, and two identical lines are then not adjacent — comparing
+    whole lines misses it and the merge produces a duplicate `<string name="…">`, which the
+    resource merger rejects outright ("Found item String/x more than one time"). That is a build
+    failure, not a warning, so it has to be caught here rather than by compiling.
+
+    Non-`<string>` lines (comments, blank lines) are compared as-is, since they carry no key.
     """
-    seen = {line.strip() for line in ours}
+    seen = {key_of(line) for line in ours if key_of(line)}
     merged = list(ours)
     for line in theirs:
-        if line.strip() and line.strip() not in seen:
+        k = key_of(line)
+        if k:
+            if k in seen:
+                continue
+            seen.add(k)
             merged.append(line)
-            seen.add(line.strip())
+        elif line.strip() and line.strip() not in {l.strip() for l in merged}:
+            merged.append(line)
     return merged
 
 
