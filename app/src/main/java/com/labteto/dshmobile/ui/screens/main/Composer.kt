@@ -198,6 +198,8 @@ internal fun Composer(
      * above zero — a control that opens an empty sheet is worse than no control.
      */
     subagentCount: Int = 0,
+    /** Background jobs in flight; counted with [subagentCount] in the one chip that shows them. */
+    jobCount: Int = 0,
     onOpenSubagents: () -> Unit = {},
     onSend: (String) -> Unit,
     onStop: () -> Unit,
@@ -404,13 +406,15 @@ internal fun Composer(
                     // the shape difference already separates it from the circle beside it, and
                     // butting a pill flush against a circle reads as a collision rather than a
                     // pair. So it keeps the row's normal `compact` gap.
-                    if (subagentCount > 0) {
-                        SubagentChip(
-                            count = subagentCount,
-                            enabled = enabled,
-                            onClick = onOpenSubagents,
-                        )
-                    }
+                    // Always present, including at zero. A control that appears and disappears
+                    // moves everything beside it, and the row's other three buttons are round
+                    // targets that would shift under the thumb; a pill that keeps its width and
+                    // just changes its digit does not.
+                    ActiveWorkChip(
+                        count = subagentCount + jobCount,
+                        enabled = enabled,
+                        onClick = onOpenSubagents,
+                    )
 
                     // Permission and context sit together at the trailing edge, both icon-only: a
                     // 28dp preset-glyph button (the web hides its label below ~460px, and a phone
@@ -524,7 +528,7 @@ private fun ComposerRoundButton(
 }
 
 /**
- * The subagent chip: a pill carrying a group glyph and the child count.
+ * The work chip: a pill carrying a glyph and how much is running in the background.
  *
  * A pill rather than the round 28dp target its neighbours use, because it has to say two things at
  * once — *what* this opens and *how many* are running — and a 28dp circle cannot hold a glyph and
@@ -536,7 +540,7 @@ private fun ComposerRoundButton(
  * this control sits among three others that are identified purely by their glyph.
  */
 @Composable
-private fun SubagentChip(
+private fun ActiveWorkChip(
     count: Int,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -566,7 +570,7 @@ private fun SubagentChip(
         horizontalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
     ) {
         Icon(
-            FeatherIcons.Users,
+            FeatherIcons.Layers,
             contentDescription = null,
             tint = if (enabled) colors.labelSecondary else colors.labelTertiary,
             modifier = Modifier.size(14.dp),

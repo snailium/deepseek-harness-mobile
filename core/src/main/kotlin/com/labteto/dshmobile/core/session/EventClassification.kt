@@ -57,12 +57,6 @@ object EventClassification {
         "subagent/descriptor",
         // Harness 0.1.7: the agent's tool set changed. Folded to a context disclosure row.
         "developer/message",
-        // The durable record of a background job: it registered, and it settled. Folded to a job
-        // row, because a job's start and its outcome are two moments in the conversation and the
-        // transcript is where a moment belongs. The live job list in the details panel shows the
-        // jobs running *now*; these events are the ones that outlive it.
-        "job/registered",
-        "job/settled",
     )
 
     /**
@@ -100,10 +94,13 @@ object EventClassification {
         "session/title-llm-request",
         // Current directory is surfaced by the workingDirectory projection in session details.
         "working-directory/change",
-        // Harness 0.2.1-alpha.3's background-job events are deliberately absent here: upstream
-        // drops them, this fork folds them into a JobRow (see FOLDED) because a job's start and its
-        // outcome are two moments in the conversation. The two lists must stay disjoint, and the
-        // classification test enforces that.
+        // Harness 0.2.1-alpha.3 records every background bash/pwsh/subagent/workflow job when it
+        // starts and when it settles, and neither belongs in the transcript. The composer's work
+        // sheet lists them live, all at once, with the state each one is in — which is the part a
+        // pair of rows per job could never show when several run together. As rows they were also
+        // raw JSON after every background command.
+        "job/registered",
+        "job/settled",
     )
 
     /**

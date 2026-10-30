@@ -137,6 +137,9 @@ fun ChatScreen(
     val commands by store.commands.collectAsStateWithLifecycle()
     val commandsAvailable by store.commandsAvailable.collectAsStateWithLifecycle()
     val subagents by store.subagents.collectAsStateWithLifecycle()
+    // Background jobs share the composer chip with subagents: both are work this session started
+    // that keeps going while you read or type, so one count is the honest number.
+    val jobs by store.jobs.collectAsStateWithLifecycle()
     val subagentConversation by store.subagentConversation.collectAsStateWithLifecycle()
     val subagentMode by store.subagentMode.collectAsStateWithLifecycle()
     val connectionError by store.connectionError.collectAsStateWithLifecycle()
@@ -498,6 +501,7 @@ fun ChatScreen(
                 // trigger: both are round glyphs opening a sheet, so they read as one group there,
                 // and the tab row gets its width back for the model name.
                 subagentCount = subagents.size,
+                jobCount = jobs.size,
                 onOpenSubagents = { sheet = ChatSheet.Subagents },
                 // A lambda, not `::send`. The composer holds this through rememberUpdatedState,
                 // which keeps what it has when the new value is equal to it, and a reference to a
@@ -613,6 +617,7 @@ fun ChatScreen(
         )
         ChatSheet.Subagents -> SubagentsSheet(
             store = store,
+            jobs = jobs,
             entries = subagents,
             conversation = subagentConversation,
             mode = subagentMode,

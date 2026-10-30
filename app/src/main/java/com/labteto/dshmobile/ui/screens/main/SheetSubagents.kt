@@ -1,10 +1,14 @@
 package com.labteto.dshmobile.ui.screens.main
 
+import com.labteto.dshmobile.ui.components.FeatherIcons
+import com.labteto.dshmobile.core.wire.dto.JobStatus
+import com.labteto.dshmobile.core.wire.dto.JobView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,6 +68,7 @@ import androidx.compose.ui.input.key.*
 @Composable
 internal fun SubagentsSheet(
     store: SessionStore,
+    jobs: List<JobView>,
     entries: List<SubagentListEntry>,
     conversation: ConversationSnapshot?,
     mode: String?,
@@ -109,7 +114,18 @@ internal fun SubagentsSheet(
                 .heightIn(max = 460.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            if (entries.isEmpty()) {
+            // Background jobs first: they are the half of this sheet that has no other home now
+            // that the transcript stopped drawing a row for them.
+            if (jobs.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.jobs_title),
+                    style = DsType.caption11,
+                    color = colors.labelTertiary,
+                )
+                jobs.forEach { job -> BackgroundJobRow(job) }
+                Spacer(Modifier.height(DsSpacing.small))
+            }
+            if (entries.isEmpty() && jobs.isEmpty()) {
                 Text(
                     stringResource(R.string.subagents_empty),
                     style = DsType.caption11,
@@ -274,5 +290,43 @@ private fun SubagentTranscriptRow(node: ChatNode) {
         is UserMessageNode -> UserBubble(node.previewText)
         is AssistantMessageNode -> if (node.plainText.isNotBlank()) MarkdownText(node.plainText)
         else -> Unit
+    }
+}
+
+
+/**
+ * One row for a background job: what it is, and how it stands.
+ *
+ * The label is producer-supplied (the command, or the delegation description), so it is the only
+ * part that says what the job actually does; the kind would read as jargon on its own.
+ */
+@Composable
+private fun BackgroundJobRow(job: JobView) {
+    val colors = DsTheme.colors
+    val status = when (job.status) {
+        JobStatus.RUNNING, JobStatus.STOPPING -> stringResource(R.string.jobs_running)
+        JobStatus.COMPLETED -> stringResource(R.string.jobs_completed)
+        JobStatus.KILLED -> stringResource(R.string.jobs_killed)
+        JobStatus.FAILED -> stringResource(R.string.jobs_failed)
+        JobStatus.UNKNOWN -> null
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = DsSpacing.tiny),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DsSpacing.small),
+    ) {
+        Icon(
+            FeatherIcons.Terminal,
+            contentDescription = null,
+            tint = colors.labelTertiary,
+            modifier = Modifier.size(14.dp),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(job.label, style = DsType.std14, color = colors.labelPrimary, maxLines = 2)
+            job.detail?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = DsType.caption11, color = colors.labelTertiary, maxLines = 1)
+            }
+        }
+        status?.let { Text(it, style = DsType.caption11, color = colors.labelTertiary) }
     }
 }

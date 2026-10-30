@@ -77,7 +77,7 @@ class ComposerTrailingRowTest {
         assertEquals("PermissionChip lost its 28dp circle", 1, occurrences(bodyOf(composer, "PermissionChip"), ".size(28.dp)"))
         // The subagent chip is a pill now, so it is sized by height rather than by a square. It
         // still has to be 28dp tall or the row steps.
-        val chip = bodyOf(composer, "SubagentChip")
+        val chip = bodyOf(composer, "ActiveWorkChip")
         assertEquals("SubagentChip is not 28dp tall", 1, occurrences(chip, ".height(28.dp)"))
         assertFalse(
             "SubagentChip must not be a fixed square any more — it has to fit a glyph and a count",
@@ -87,10 +87,10 @@ class ComposerTrailingRowTest {
 
     @Test
     fun `the subagent pill shows a glyph and a count, separated`() {
-        val chip = bodyOf(composer, "SubagentChip")
+        val chip = bodyOf(composer, "ActiveWorkChip")
         // Both halves are the point of the pill: the glyph says what the control opens and the
         // count says how many are running. Dropping either leaves a control that cannot be read.
-        assertTrue("the pill must draw a group glyph", chip.contains("FeatherIcons.Users"))
+        assertTrue("the pill must draw a group glyph", chip.contains("FeatherIcons.Layers"))
         assertTrue("the pill must draw the count", chip.contains("count.toString()"))
         // The gap is what keeps the glyph from touching the digit.
         assertTrue(
@@ -104,7 +104,7 @@ class ComposerTrailingRowTest {
     @Test
     fun `the subagent chip precedes the permission trigger and keeps the row's gap`() {
         val row = bodyOf(composer, "Composer")
-        val chip = row.indexOf("SubagentChip(")
+        val chip = row.indexOf("ActiveWorkChip(")
         val permission = row.indexOf("PermissionChip(")
         assertTrue("SubagentChip must precede PermissionChip in the row", chip in 1 until permission)
         // As a pill it no longer cancels the row's gap: butting a pill against a circle reads as a
@@ -126,11 +126,16 @@ class ComposerTrailingRowTest {
     }
 
     @Test
-    fun `the chip is hidden when there are no subagents`() {
+    fun `the work chip is always drawn, including at zero`() {
         val row = bodyOf(composer, "Composer")
-        assertTrue(
-            "the subagent chip must be guarded by subagentCount > 0, or it opens an empty sheet",
+        assertFalse(
+            "the chip must not be guarded by a count: a control that appears and disappears shifts " +
+                "the round buttons beside it under the thumb",
             row.contains("if (subagentCount > 0)"),
+        )
+        assertTrue(
+            "the chip must count the background jobs with the subagents",
+            row.contains("subagentCount + jobCount"),
         )
     }
 
