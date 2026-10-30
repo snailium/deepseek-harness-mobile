@@ -1,5 +1,10 @@
 package com.labteto.dshmobile.ui.screens.main
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.labteto.dshmobile.core.wire.dto.JobFollowFrame
+import com.labteto.dshmobile.ui.theme.DsShapes
 import com.labteto.dshmobile.ui.components.FeatherIcons
 import com.labteto.dshmobile.core.wire.dto.JobStatus
 import com.labteto.dshmobile.core.wire.dto.JobView
@@ -105,8 +110,8 @@ internal fun SubagentsSheet(
         ?.let { subagentRunning(it) } == true
 
     DsBottomSheet(
-        title = stringResource(R.string.subagents_title),
-        subtitle = entries.size.takeIf { it > 0 }?.toString(),
+        title = stringResource(R.string.work_sheet_title),
+        subtitle = (entries.size + jobs.size).takeIf { it > 0 }?.toString(),
         onDismiss = onDismiss,
     ) {
         Column(
@@ -114,23 +119,21 @@ internal fun SubagentsSheet(
                 .heightIn(max = 460.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            // Background jobs first: they are the half of this sheet that has no other home now
-            // that the transcript stopped drawing a row for them.
-            if (jobs.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.jobs_title),
-                    style = DsType.caption11,
-                    color = colors.labelTertiary,
-                )
-                jobs.forEach { job -> BackgroundJobRow(job) }
-                Spacer(Modifier.height(DsSpacing.small))
-            }
-            if (entries.isEmpty() && jobs.isEmpty()) {
+            if (jobs.isEmpty() && entries.isEmpty()) {
                 Text(
                     stringResource(R.string.subagents_empty),
                     style = DsType.caption11,
                     color = colors.labelTertiary,
                 )
+            }
+            // Two sections, jobs first: a job is the thing with a clock running on it, and it is the
+            // half that had no other home after the transcript stopped drawing a row for it.
+            if (jobs.isNotEmpty()) {
+                WorkSectionLabel(stringResource(R.string.jobs_title))
+                jobs.forEach { job -> BackgroundJobRow(store = store, job = job) }
+            }
+            if (entries.isNotEmpty()) {
+                WorkSectionLabel(stringResource(R.string.subagents_title))
             }
             entries.forEach { entry ->
                 SubagentRow(
@@ -294,39 +297,128 @@ private fun SubagentTranscriptRow(node: ChatNode) {
 }
 
 
+/** A heading that says which kind of work the rows under it are. */
+@Composable
+private fun WorkSectionLabel(text: String) {
+    val colors = DsTheme.colors
+    Text(
+        text,
+        style = DsType.caption11,
+        color = colors.labelTertiary,
+        modifier = Modifier.padding(top = DsSpacing.small, bottom = DsSpacing.tiny),
+    )
+}
+
 /**
- * One row for a background job: what it is, and how it stands.
+ * One background job: what it is, how it stands, and — one tap down — what it is printing.
  *
- * The label is producer-supplied (the command, or the delegation description), so it is the only
- * part that says what the job actually does; the kind would read as jargon on its own.
+ * The row is its own toggle because the two things a reader wants are both one line away: the
+ * state, to decide whether to wait, and the output, to decide whether to stop it. Following the
+ * job is a subscription, so the stream only opens while the row is open; the last [JOB_OUTPUT_LIMIT]
+ * characters are kept, because a job that prints for an hour must not grow a text node without
+ * bound.
  */
 @Composable
-private fun BackgroundJobRow(job: JobView) {
+private fun BackgroundJobRow(store: SessionStore, job: JobView) {
     val colors = DsTheme.colors
-    val status = when (job.status) {
-        JobStatus.RUNNING, JobStatus.STOPPING -> stringResource(R.string.jobs_running)
+    val scope = rememberCoroutineScope()
+    var expanded by remember(job.id) { mutableStateOf(false) }
+    var stopping by remember(job.id) { mutableStateOf(false) }
+    var output by remember(job.id) { mutableStateOf("") }
+    val live = job.status == JobStatus.RUNNING || job.status == JobStatus.STOPPING
+    val statusLabel = when (job.status) {
+        JobStatus.RUNNING -> stringResource(R.string.jobs_running)
+        JobStatus.STOPPING -> stringResource(R.string.jobs_running)
         JobStatus.COMPLETED -> stringResource(R.string.jobs_completed)
         JobStatus.KILLED -> stringResource(R.string.jobs_killed)
         JobStatus.FAILED -> stringResource(R.string.jobs_failed)
         JobStatus.UNKNOWN -> null
     }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = DsSpacing.tiny),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DsSpacing.small),
-    ) {
-        Icon(
-            FeatherIcons.Terminal,
-            contentDescription = null,
-            tint = colors.labelTertiary,
-            modifier = Modifier.size(14.dp),
-        )
-        Column(Modifier.weight(1f)) {
-            Text(job.label, style = DsType.std14, color = colors.labelPrimary, maxLines = 2)
-            job.detail?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = DsType.caption11, color = colors.labelTertiary, maxLines = 1)
+
+    LaunchedEffect(expanded, job.id) {
+        if (!expanded) return@LaunchedEffect
+        try {
+            store.followJob(job.id).collect { frame ->
+                if (frame is JobFollowFrame.Output) {
+                    val chunk = frame.chunks.joinToString("") { it.text }
+                    if (chunk.isNotEmpty()) {
+                        output = (output + chunk).takeLast(JOB_OUTPUT_LIMIT)
+                    }
+                }
             }
+        } catch (_: Throwable) {
+            // The stream ends when the job settles; what has arrived is still worth reading.
         }
-        status?.let { Text(it, style = DsType.caption11, color = colors.labelTertiary) }
+    }
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .padding(vertical = DsSpacing.tiny),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DsSpacing.small),
+        ) {
+            Icon(
+                FeatherIcons.Terminal,
+                contentDescription = null,
+                tint = colors.labelTertiary,
+                modifier = Modifier.size(14.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(job.label, style = DsType.std14, color = colors.labelPrimary, maxLines = 2)
+                val line = listOfNotNull(job.kind, job.progress?.takeIf { it.isNotBlank() }).joinToString(" · ")
+                if (line.isNotEmpty()) {
+                    Text(line, style = DsType.caption11, color = colors.labelTertiary, maxLines = 1)
+                }
+            }
+            statusLabel?.let {
+                Text(it, style = DsType.caption11, color = colors.labelTertiary)
+            }
+            // Cancel only where cancelling means something: a settled job has nothing to stop.
+            if (live) {
+                Text(
+                    stringResource(R.string.common_cancel),
+                    style = DsType.small13,
+                    color = if (stopping) colors.labelTertiary else colors.labelSecondary,
+                    modifier = Modifier
+                        .clip(DsShapes.pillFull)
+                        .clickable(enabled = !stopping, role = Role.Button) {
+                            stopping = true
+                            scope.launch {
+                                store.killJob(job.id)
+                                stopping = false
+                            }
+                        }
+                        .padding(horizontal = DsSpacing.small, vertical = 2.dp),
+                )
+            }
+            Icon(
+                if (expanded) FeatherIcons.ChevronUp else FeatherIcons.ChevronDown,
+                contentDescription = null,
+                tint = colors.labelTertiary,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        if (expanded) {
+            val detail = job.detail?.takeIf { it.isNotBlank() }
+            if (detail != null) {
+                Text(detail, style = DsType.caption11, color = colors.labelSecondary, maxLines = 3)
+            }
+            Text(
+                if (output.isEmpty()) job.id else output,
+                style = DsType.caption11.copy(fontFamily = DsType.codeFont),
+                color = colors.labelCaption,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 220.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 2.dp),
+            )
+        }
     }
 }
+
+/** How much of a job's output the expanded row keeps. Output is unbounded; a text node is not. */
+private const val JOB_OUTPUT_LIMIT = 4_000

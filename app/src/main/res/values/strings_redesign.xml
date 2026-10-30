@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The one sheet behind the composer's work chip. Upstream's nine locales have no name for a
+    sheet that does not exist there, so this one ships in English until it does. -->
+    <string name="work_sheet_title" tools:ignore="MissingTranslation">Background Jobs and Agents</string>
     <string name="chat_jump_latest">Jump to latest</string>
     <string name="chat_suggest_overview">Give me an overview of this project</string>
     <string name="chat_suggest_tests">Run the tests and fix what fails</string>
