@@ -84,6 +84,21 @@ class DshNotifications @Inject constructor(
         NotificationManagerCompat.from(context).notify(id, builder.build())
     }
 
+    /**
+     * Drop every notification for one session. The id scheme is stable per (session, channel), so
+     * clearing the three windows that can hold one — completions, needs-action and connection —
+     * removes exactly its notifications and nothing else. Called when the session is opened: a
+     * completion you are now reading should not keep sitting in the shade bar waiting to be
+     * dismissed.
+     */
+    fun clearForSession(sessionId: String) {
+        val base = ((sessionId.hashCode() % 1000) + 1000) % 1000
+        val manager = NotificationManagerCompat.from(context)
+        manager.cancel(base + NotificationObserver.CHANNEL_COMPLETIONS_OFFSET)
+        manager.cancel(base + NotificationObserver.CHANNEL_ACTION_OFFSET)
+        manager.cancel(base + NotificationObserver.CHANNEL_CONNECTION_OFFSET)
+    }
+
     companion object {
         const val CHANNEL_COMPLETIONS = "completions"
         const val CHANNEL_ACTION = "needs_action"

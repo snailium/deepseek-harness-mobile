@@ -82,6 +82,14 @@ class NotificationObserver @Inject constructor(
         scope.launch {
             connectionManager.eventFrames.collect { handleEventFrame(it) }
         }
+        // A session the user opens is a notification they are now reading: drop it. The id is
+        // stable per (session, channel), so this cancels exactly that session's notifications —
+        // completions and needs-action alike — and leaves every other session's standing.
+        scope.launch {
+            store.currentSessionId.collect { sessionId ->
+                if (sessionId != null) notifications.clearForSession(sessionId)
+            }
+        }
     }
 
     /**
@@ -239,10 +247,10 @@ class NotificationObserver @Inject constructor(
         }
     }
 
-    private companion object {
+    companion object {
         const val MAX_DEDUP_KEYS = 1024
-        const val CHANNEL_COMPLETIONS_OFFSET = 1000
-        const val CHANNEL_ACTION_OFFSET = 2000
-        const val CHANNEL_CONNECTION_OFFSET = 3000
+        internal const val CHANNEL_COMPLETIONS_OFFSET = 1000
+        internal const val CHANNEL_ACTION_OFFSET = 2000
+        internal const val CHANNEL_CONNECTION_OFFSET = 3000
     }
 }
