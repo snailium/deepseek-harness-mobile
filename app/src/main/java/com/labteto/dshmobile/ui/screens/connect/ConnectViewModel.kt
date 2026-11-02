@@ -49,8 +49,12 @@ sealed interface HostProbe {
     /** The probe is in flight. */
     data object Probing : HostProbe
 
-    /** It answered `host.describe`; [description] is what it said. */
-    data class Reachable(val description: HostDescription) : HostProbe
+    /**
+     * The reachability call answered. [description] is the home directory when the host also named
+     * one — a gateway proves itself with the reachability call alone, and the listing is a caption,
+     * not a verdict, so null means "reachable, we just don't have its home to show".
+     */
+    data class Reachable(val description: HostDescription?) : HostProbe
 
     /** No answer — switched off, asleep, or on another network; [reason] when the probe learned why. */
     data class Unreachable(val reason: String? = null) : HostProbe
@@ -345,9 +349,10 @@ class ConnectViewModel @Inject constructor(
                             recentStatus = current.recentStatus + (
                                 host.authority to (
                                     when (outcome) {
-                                        is ProbeOutcome.Reachable ->
-                                            outcome.description?.let { HostProbe.Reachable(it) }
-                                                ?: HostProbe.Unreachable("reachable, but no description")
+                                        // A gateway proves itself with the reachability call; the
+                                        // directory listing is a caption, not a verdict. Null here
+                                        // means "reachable, we just don't have its home to show".
+                                        is ProbeOutcome.Reachable -> HostProbe.Reachable(outcome.description)
                                         else -> HostProbe.Unreachable(outcome?.detail())
                                     }
                                     )
