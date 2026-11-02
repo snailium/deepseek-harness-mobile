@@ -16,6 +16,7 @@ import com.labteto.dshmobile.connection.HostConfig
 import com.labteto.dshmobile.connection.HostsStore
 import com.labteto.dshmobile.connection.MdnsDiscovery
 import com.labteto.dshmobile.connection.ProbeOutcome
+import com.labteto.dshmobile.connection.detail
 import com.labteto.dshmobile.connection.ProbeTimeouts
 import com.labteto.dshmobile.connection.belongsTo
 import com.labteto.dshmobile.connection.parseHostInput
@@ -51,8 +52,8 @@ sealed interface HostProbe {
     /** It answered `host.describe`; [description] is what it said. */
     data class Reachable(val description: HostDescription) : HostProbe
 
-    /** No answer — switched off, asleep, or on another network. */
-    data object Unreachable : HostProbe
+    /** No answer — switched off, asleep, or on another network; [reason] when the probe learned why. */
+    data class Unreachable(val reason: String? = null) : HostProbe
 }
 
 /** How far the subnet sweep has got, so the UI can show more than a spinner. */
@@ -275,7 +276,7 @@ class ConnectViewModel @Inject constructor(
                         // that no longer exists; without this a dead entry keeps looking healthy.
                         recentStatus = current.attempted
                             ?.takeIf { !owned && conn.failure != null }
-                            ?.let { current.recentStatus + (it to HostProbe.Unreachable) }
+                            ?.let { current.recentStatus + (it to HostProbe.Unreachable(null)) }
                             ?: current.recentStatus,
                     )
                 }
@@ -334,21 +335,27 @@ class ConnectViewModel @Inject constructor(
         supervisorScope {
             hosts.map { host ->
                 async {
-                    val description = runCatching {
-                        // A remembered host is named, not swept — worth waiting for.
-                        discoveryEngine.probe(host.host, host.port, ProbeTimeouts.Manual, config = host)
+                    // A remembered host is named, not swept — worth waiting for. One call gives both
+                    // the verdict and, when it is a miss, the reason the card should print.
+                    val outcome = runCatching {
+                        discoveryEngine.probeOutcome(host.host, host.port, ProbeTimeouts.Manual, config = host)
                     }.getOrNull()
                     _state.update { current ->
                         current.copy(
                             recentStatus = current.recentStatus + (
                                 host.authority to (
-                                    description?.let { HostProbe.Reachable(it) } ?: HostProbe.Unreachable
+                                    when (outcome) {
+                                        is ProbeOutcome.Reachable ->
+                                            outcome.description?.let { HostProbe.Reachable(it) }
+                                                ?: HostProbe.Unreachable("reachable, but no description")
+                                        else -> HostProbe.Unreachable(outcome?.detail())
+                                    }
                                     )
                                 ),
                         )
                     }
-                    if (description != null) {
-                        hostsStore.cacheDescription(host.id, description)
+                    (outcome as? ProbeOutcome.Reachable)?.description?.let {
+                        hostsStore.cacheDescription(host.id, it)
                     }
                 }
             }.awaitAll()
@@ -821,7 +828,7 @@ class ConnectViewModel @Inject constructor(
                 failure = failure,
                 attempted = attempted ?: it.attempted,
                 retrying = false,
-                recentStatus = attempted?.let { key -> it.recentStatus + (key to HostProbe.Unreachable) }
+                recentStatus = attempted?.let { key -> it.recentStatus + (key to HostProbe.Unreachable(null)) }
                     ?: it.recentStatus,
             )
         }

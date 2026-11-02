@@ -217,7 +217,9 @@ class DiscoveryEngine @Inject constructor(
             // or the gateway refused one. Flattening it into "no answer" is what made a paired
             // endpoint read as unreachable while tapping it connected at once.
             if (gatewaySessions.ensure(gatewayConfig) == null) {
-                return@withContext probeOutcomeOf(TransportFailure.UNAUTHENTICATED, relay, "no usable gateway session", gateway)
+                // The card needs the reason, not just a verdict: PairingRequired is right for the
+                // *fix* but says nothing about *why* the probe failed. Other carries the text.
+                return@withContext ProbeOutcome.Other("no usable gateway session")
             }
         }
         // `host.describe` was the probe through 0.1.1: one call that proved the endpoint spoke the

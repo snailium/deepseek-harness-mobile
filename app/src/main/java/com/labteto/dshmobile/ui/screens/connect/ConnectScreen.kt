@@ -853,7 +853,7 @@ private fun RecentHarnessCard(
                 when (probe) {
                     is HostProbe.Reachable -> StateDotState.Done
                     HostProbe.Probing -> StateDotState.Running
-                    HostProbe.Unreachable -> StateDotState.Idle
+                    is HostProbe.Unreachable -> StateDotState.Idle
                     null -> StateDotState.Idle
                 },
                 size = 8.dp,
@@ -926,7 +926,9 @@ private fun RecentHarnessCard(
 @Composable
 private fun statusLine(probe: HostProbe?, home: String?): String = when {
     probe is HostProbe.Probing -> stringResource(R.string.connect_checking)
-    probe is HostProbe.Unreachable -> stringResource(R.string.connect_unreachable)
+    probe is HostProbe.Unreachable ->
+        probe.reason?.let { stringResource(R.string.connect_unreachable_reason, it) }
+            ?: stringResource(R.string.connect_unreachable)
     home != null -> stringResource(R.string.connect_harness_home, home)
     probe is HostProbe.Reachable -> stringResource(R.string.connect_reachable)
     else -> stringResource(R.string.common_loading)

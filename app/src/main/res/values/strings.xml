@@ -75,6 +75,7 @@
     <string name="connect_protocol_baseline">Protocol %1$s</string>
     <string name="connect_disconnect">Disconnect</string>
     <string name="connect_unreachable">Unreachable</string>
+    <string name="connect_unreachable_reason" tools:ignore="MissingTranslation">Unreachable — %1$s</string>
     <string name="connect_reachable">Reachable</string>
     <string name="connect_sign_in">Sign in</string>
     <string name="connect_sign_in_title">Sign in to this harness</string>

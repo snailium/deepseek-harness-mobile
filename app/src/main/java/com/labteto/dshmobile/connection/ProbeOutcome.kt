@@ -94,6 +94,13 @@ sealed interface ProbeOutcome {
 }
 
 /** Connect/read budgets for a probe. */
+
+/** The card-facing reason a probe came up empty, when the outcome carries one. */
+fun ProbeOutcome.detail(): String? = when (this) {
+    is ProbeOutcome.Other -> this.detail
+    else -> null
+}
+
 data class ProbeTimeouts(val connectMs: Long, val readMs: Long) {
     companion object {
         /**
