@@ -87,6 +87,26 @@ class GatewaySessions @Inject constructor(
         }
     }
 
+    /**
+     * A usable session for [config], without replacing anything held: [session] renews in place,
+     * which is what a live connection wants, but a liveness probe must not swap the cookie out from
+     * under the transport that is mid-call on it. The held session is checked first; only when it
+     * has aged out does this mint one, and the mint replaces nothing.
+     */
+    suspend fun ensure(config: HostConfig): Session? {
+        live[config.id]?.takeIf { it.isLive() }?.let { return it }
+        val deviceToken = credentials.token(config.id) ?: return null
+        return when (val outcome = MobileAccessPairing.nativeRenew(config.baseUrl, deviceToken, clientFor(config))) {
+            is NativeRenewOutcome.Renewed -> {
+                val session = outcome.response.toSession()
+                live[config.id] = session
+                session
+            }
+            // The token is the caller's to judge; this only reports that it could not be used.
+            else -> null
+        }
+    }
+
     /** Adopt the session a pairing just answered with, so the first connection needs no renewal. */
     fun adopt(hostId: String, response: NativePairResponse) {
         live[hostId] = Session(response.sessionToken, response.csrfToken, response.sessionExpiresAt)

@@ -127,6 +127,7 @@ internal fun probeOutcomeOf(
 class DiscoveryEngine @Inject constructor(
     private val okHttpClient: OkHttpClient,
     private val clientFactory: HarnessClientFactory,
+    private val gatewaySessions: GatewaySessions,
 ) {
     /** This device's non-loopback IPv4 addresses (e.g. Wi-Fi). */
     fun localIpv4s(): List<String> = runCatching {
@@ -205,6 +206,11 @@ class DiscoveryEngine @Inject constructor(
         }
         val relay = config?.isRelay == true
         val gateway = config?.isGateway == true
+        // A probe must not swap the session cookie out from under a live connection: `clientFor`
+        // hands a gateway the transport that renews in place, and two of those racing on one host
+        // is exactly the "unreachable" card next to a working connection. The probe asks for a
+        // session without replacing the held one.
+        if (gateway) gatewaySessions.ensure(config!!)
         // `host.describe` was the probe through 0.1.1: one call that proved the endpoint spoke the
         // protocol and described it in the same breath. 0.1.2 has no such call, so the two jobs
         // separate. `session/canOpenWorkspacePath` is the reachability proof — no arguments, and
