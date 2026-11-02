@@ -36,6 +36,25 @@ class GatewaySessions @Inject constructor(
     private val credentials: RelayCredentialStore,
     private val okHttpClient: OkHttpClient,
 ) {
+    /**
+     * The factory's probe-budgeted socket for [config], when it can be had.
+     *
+     * Set by the graph after construction rather than injected: `HarnessClientFactory` already
+     * depends on this class, and a second constructor edge would be the cycle Dagger refuses. One
+     * field, set once at startup, is the whole of what [ensure] needs — a probe-budgeted socket so
+     * a dead link times out on the card's own deadline instead of holding the row in "probing".
+     */
+    @Volatile
+    var clientProvider: ((HostConfig) -> OkHttpClient)? = null
+
+    /** The probe-budgeted socket, or the plain client when the provider has not been set. */
+    private fun probeClient(config: HostConfig): OkHttpClient {
+        val base = clientProvider?.invoke(config) ?: okHttpClient
+        return base.newBuilder()
+            .connectTimeout(ProbeTimeouts.Manual.connectMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .readTimeout(ProbeTimeouts.Manual.readMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
+    }
     /** One gateway session: what rides the cookie, and what a mutation must present with it. */
     data class Session(
         val sessionToken: String,
@@ -96,7 +115,11 @@ class GatewaySessions @Inject constructor(
     suspend fun ensure(config: HostConfig): Session? {
         live[config.id]?.takeIf { it.isLive() }?.let { return it }
         val deviceToken = credentials.token(config.id) ?: return null
-        return when (val outcome = MobileAccessPairing.nativeRenew(config.baseUrl, deviceToken, clientFor(config))) {
+        // The factory's probe-budgeted *socket*, not the pinned one: a dead link must time out on
+        // the card's own deadline instead of holding the row in "probing" for the default thirty
+        // seconds. The renew call takes an OkHttpClient, so this is the client, not the API wrapper.
+        val client = probeClient(config)
+        return when (val outcome = MobileAccessPairing.nativeRenew(config.baseUrl, deviceToken, client)) {
             is NativeRenewOutcome.Renewed -> {
                 val session = outcome.response.toSession()
                 live[config.id] = session

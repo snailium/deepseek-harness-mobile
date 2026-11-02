@@ -209,8 +209,17 @@ class DiscoveryEngine @Inject constructor(
         // A probe must not swap the session cookie out from under a live connection: `clientFor`
         // hands a gateway the transport that renews in place, and two of those racing on one host
         // is exactly the "unreachable" card next to a working connection. The probe asks for a
-        // session without replacing the held one.
-        if (gateway) gatewaySessions.ensure(config!!)
+        // session without replacing the held one — and when it cannot mint one, the reason belongs
+        // on the card instead of being flattened into "no answer".
+        if (gateway) {
+            val gatewayConfig = config!!
+            // A null here is a verdict the card should print: no stored device token to renew from,
+            // or the gateway refused one. Flattening it into "no answer" is what made a paired
+            // endpoint read as unreachable while tapping it connected at once.
+            if (gatewaySessions.ensure(gatewayConfig) == null) {
+                return@withContext probeOutcomeOf(TransportFailure.UNAUTHENTICATED, relay, "no usable gateway session", gateway)
+            }
+        }
         // `host.describe` was the probe through 0.1.1: one call that proved the endpoint spoke the
         // protocol and described it in the same breath. 0.1.2 has no such call, so the two jobs
         // separate. `session/canOpenWorkspacePath` is the reachability proof — no arguments, and

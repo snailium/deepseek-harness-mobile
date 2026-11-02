@@ -3,6 +3,8 @@ package com.labteto.dshmobile
 import android.app.Application
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import com.labteto.dshmobile.connection.GatewaySessions
+import com.labteto.dshmobile.connection.HarnessClientFactory
 import com.labteto.dshmobile.connection.KeepAliveWorker
 import com.labteto.dshmobile.notify.NotificationObserver
 import dagger.hilt.android.HiltAndroidApp
@@ -15,10 +17,16 @@ class DshApplication : Application() {
     // their frame collectors; start() then begins notification classification.
     @Inject lateinit var notificationObserver: NotificationObserver
 
+    @Inject lateinit var gatewaySessions: GatewaySessions
+    @Inject lateinit var clientFactory: HarnessClientFactory
+
     override fun onCreate() {
         super.onCreate()
         AppCompatDelegate.setDefaultNightMode(nightModeFor(storedThemePreference(this)))
         KeepAliveWorker.schedule(this)
+        // The provider edge is set here rather than injected: the factory already depends on the
+        // sessions store, and a second constructor edge would be the cycle Dagger refuses.
+        gatewaySessions.clientProvider = { config -> clientFactory.httpClient(config) }
         notificationObserver.start()
     }
 
