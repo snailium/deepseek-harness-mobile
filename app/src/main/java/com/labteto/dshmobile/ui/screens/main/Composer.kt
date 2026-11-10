@@ -99,6 +99,9 @@ import com.labteto.dshmobile.ui.theme.DsSizes
 import com.labteto.dshmobile.ui.theme.DsSpacing
 import com.labteto.dshmobile.ui.theme.DsTheme
 import com.labteto.dshmobile.ui.theme.DsType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.ui.semantics.Role
 
 /**
  * Something picked and waiting to be sent with the next message.
@@ -210,6 +213,10 @@ internal fun Composer(
     }
     val colors = DsTheme.colors
     val haptics = rememberDsHaptics()
+    // Read where it is rendered rather than plumbed from the screen above: a chip that needs a
+    // number does not justify a parameter on every caller between here and the store.
+    val store = com.labteto.dshmobile.ui.rememberSessionStore()
+    val subagents by store.subagents.collectAsStateWithLifecycle()
     // A file that is still uploading has no receipt to cite yet, and one that failed never will;
     // the send affordance waits for the chips rather than sending a message that names neither.
     val attachmentsSettled = attachments.none { it is PendingAttachment.File && it.state !is FileUploadState.Ready }
@@ -389,6 +396,13 @@ internal fun Composer(
                     }
 
                     ContextMeter(contextBreakdown, contextPressure)
+
+                    if (subagents.isNotEmpty()) {
+                        // Read at composition time: `current` is a composable getter, so it cannot
+                        // be called from the click handler itself.
+                        val openSubagents = LocalOpenSubagentsSheet.current
+                        SubagentTag(count = subagents.size, onClick = { haptics.tap(); openSubagents() })
+                    }
 
                     // Send is always present; stop joins it while a turn runs.
                     //
@@ -849,5 +863,29 @@ private fun CircleGlyph(
                 modifier = Modifier.size((size * 0.46f).dp),
             )
         }
+    }
+}
+
+/** How many subagents the session spawned; opens the subagents sheet. */
+@Composable
+private fun SubagentTag(count: Int, onClick: () -> Unit) {
+    val colors = DsTheme.colors
+    val label = stringResource(R.string.chatlist_subagents)
+    // The same 28dp-in-48dp shape as the preset chip beside it. It is tappable, so it is a pill, not a
+    // 6dp badge: the shape is what says "this opens something".
+    Row(
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .height(DsSizes.chipCompact)
+            .clip(DsShapes.pillFull)
+            .background(colors.accentTertiary)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(horizontal = DsSpacing.compact),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(Icons.Outlined.Groups, contentDescription = null, tint = colors.accent, modifier = Modifier.size(15.dp))
+        Text(count.toString(), style = DsType.small13Strong, color = colors.accent, maxLines = 1)
     }
 }

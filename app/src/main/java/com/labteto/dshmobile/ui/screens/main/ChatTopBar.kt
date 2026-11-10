@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.R
@@ -94,7 +92,6 @@ internal fun ChatTopBar(
     running: Boolean,
     models: SessionModelsValue?,
     agentPresetLabel: String?,
-    subagentCount: Int,
     detailsOpen: Boolean,
     tab: ChatTab,
     fileCount: Int,
@@ -104,7 +101,6 @@ internal fun ChatTopBar(
     onOpenModels: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPresets: () -> Unit,
-    onOpenSubagents: () -> Unit,
     onOpenDetails: () -> Unit,
     onTabChange: (ChatTab) -> Unit,
     onOpenWorkspace: () -> Unit,
@@ -178,13 +174,12 @@ internal fun ChatTopBar(
 
         // The live state shares the title row: the model chip above needs the width more, and the
         // title is already elastic, so "Working" / "Needs you" reads beside what is being worked on.
-        val hasTitleRow = title.isNotBlank() || agentPresetLabel != null || subagentCount > 0 ||
-            running || needsYou
+        val hasTitleRow = title.isNotBlank() || agentPresetLabel != null || running || needsYou
         if (hasTitleRow) {
             // The inline triggers are drawn 28dp but carry a 48dp touch target, which makes this row
             // 48dp tall whenever one is present; the padding that spaced a bare title is dropped then
             // so the row does not also pay for the margin on top of the target.
-            val hasTrigger = agentPresetLabel != null || subagentCount > 0
+            val hasTrigger = agentPresetLabel != null
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -213,9 +208,6 @@ internal fun ChatTopBar(
                 }
                 if (agentPresetLabel != null) {
                     MetaChip(label = agentPresetLabel, onClick = { haptics.tap(); onOpenPresets() })
-                }
-                if (subagentCount > 0) {
-                    SubagentTag(count = subagentCount, onClick = { haptics.tap(); onOpenSubagents() })
                 }
             }
         }
@@ -400,30 +392,6 @@ private fun MetaChip(label: String, onClick: () -> Unit) {
     ) {
         Icon(FeatherIcons.Server, contentDescription = null, tint = colors.labelTertiary, modifier = Modifier.size(13.dp))
         Text(label, style = DsType.small13, color = colors.labelSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** How many subagents the session spawned; opens the subagents sheet. */
-@Composable
-private fun SubagentTag(count: Int, onClick: () -> Unit) {
-    val colors = DsTheme.colors
-    val label = stringResource(R.string.chatlist_subagents)
-    // The same 28dp-in-48dp shape as the preset chip beside it. It is tappable, so it is a pill, not a
-    // 6dp badge: the shape is what says "this opens something".
-    Row(
-        modifier = Modifier
-            .minimumInteractiveComponentSize()
-            .height(DsSizes.chipCompact)
-            .clip(DsShapes.pillFull)
-            .background(colors.accentTertiary)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = label }
-            .padding(horizontal = DsSpacing.compact),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(Icons.Outlined.Groups, contentDescription = null, tint = colors.accent, modifier = Modifier.size(15.dp))
-        Text(count.toString(), style = DsType.small13Strong, color = colors.accent, maxLines = 1)
     }
 }
 

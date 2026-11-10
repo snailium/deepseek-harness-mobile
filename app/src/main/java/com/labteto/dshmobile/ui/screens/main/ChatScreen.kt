@@ -31,7 +31,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -513,7 +515,7 @@ fun ChatScreen(
         }
     }
 
-    androidx.compose.runtime.CompositionLocalProvider(
+    CompositionLocalProvider(
         com.labteto.dshmobile.ui.media.LocalAttachmentScope provides (composer.key.host to composer.key.sessionId),
         com.labteto.dshmobile.ui.components.LocalFileOpener provides { path: String ->
             store.panels.get(composer.key).open(path); panelKey = composer.key
@@ -546,7 +548,6 @@ fun ChatScreen(
                         currentSubagent == null && agentPresets?.modeSelectionEnabled != false && currentSession.blank
                     }
                     ?.let { agentPresetLabel(it, agentPresets) },
-                subagentCount = subagents.size,
                 detailsOpen = detailsOpen,
                 tab = tab,
                 fileCount = sessionFiles.size,
@@ -557,7 +558,6 @@ fun ChatScreen(
                     scope.launch { store.refreshAgentPresets() }
                     sheet = ChatSheet.Presets
                 },
-                onOpenSubagents = { sheet = ChatSheet.Subagents },
                 onOpenDetails = onOpenDetails,
                 onTabChange = { tab = it },
                 onOpenWorkspace = { panelKey = composer.key },
@@ -805,67 +805,71 @@ fun ChatScreen(
                     )
                 }
 
-                Composer(
-                    modifier = Modifier.heightIn(max = composerMaxHeight),
-                    references = composer.references,
-                    onAddReference = {
-                        referencePicker = activeReference(draft, composer.selection) ?: AtQuery(composer.selection, composer.selection, "")
-                    },
-                    onOpenReference = { reference ->
-                        if (reference.kind == "session") scope.launch { store.openSession(reference.target) }
-                        else {
-                            val panel = store.panels.get(composer.key)
-                            if (reference.kind == "folder") {
-                                panel.directory = reference.target
-                                panel.section = 0
-                                // Reopening the panel must load this target, not reuse the previous
-                                // directory's cached rows. Its existing launch effect loads null listings.
-                                panel.listing = null
-                            } else panel.open(reference.target)
-                            panelKey = composer.key
-                        }
-                    },
-                    draft = draft,
-                    onDraftChange = { draft = it },
-                    cursor = composer.selection,
-                    onCursorChange = { composer.selection = it; if (draft.take(it).endsWith("@")) referencePicker = activeReference(draft, it) },
-                    attachments = attachments,
-                    onRemoveAttachment = { index -> attachments.removeAt(index) },
-                    onRetryAttachment = { index ->
-                        (attachments.getOrNull(index) as? PendingAttachment.File)?.let { startUpload(it) }
-                    },
-                    // The permission preset is changed through `/permission`, a command the host
-                    // resolves like any other agent operation — refused for a child session. No
-                    // chip rather than a chip whose only outcome is an error.
-                    permissions = permissions.takeIf { currentSubagent == null },
-                    pendingPermission = pendingPermission,
-                    onPermissionPick = { value -> scope.launch { reportPermission(store.setPermissionPreset(value)) } },
-                    contextBreakdown = contextBreakdown,
-                    contextPressure = contextPressure,
-                    // Stop on a child is the subagent interrupt, which only exists for a
-                    // continuable one; offering the button on a one-shot child promised a route
-                    // the host does not have.
-                    running = conversation?.running == true && (currentSubagent?.continuable != false),
-                    // Only an ordinary session and a continuable child can be prompted; every
-                    // other child refuses, and the notice above the composer says so.
-                    enabled = currentSessionId != null && (currentSubagent?.continuable != false),
-                    // A send in flight holds the buttons but not the text field, so the keyboard
-                    // stays up between messages.
-                    submitting = composer.submitting,
-                    preparing = composer.preparing,
-                    onOpenSheet = { sheet = ChatSheet.Commands },
-                    // A lambda, not `::send`. The composer holds this through rememberUpdatedState,
-                    // which keeps what it has when the new value is equal to it, and a reference to a
-                    // local function equals every other reference to that function whatever it
-                    // captured. Each session's `::send` compared equal to the first and was dropped, so
-                    // the button went on sending with the attachment list of whichever session was
-                    // open when this screen first composed. A lambda is rebuilt when what it captures
-                    // changes and compares by identity, so the composer always holds the current one.
-                    onSend = { text -> send(text) },
-                    onSendWith = { text, delivery -> send(text, delivery) },
-                    onStop = { scope.launch { store.cancelTurn() } },
-                    focusTick = composerFocusTick,
-                )
+                CompositionLocalProvider(
+                    LocalOpenSubagentsSheet provides { sheet = ChatSheet.Subagents },
+                ) {
+                    Composer(
+                        modifier = Modifier.heightIn(max = composerMaxHeight),
+                        references = composer.references,
+                        onAddReference = {
+                            referencePicker = activeReference(draft, composer.selection) ?: AtQuery(composer.selection, composer.selection, "")
+                        },
+                        onOpenReference = { reference ->
+                            if (reference.kind == "session") scope.launch { store.openSession(reference.target) }
+                            else {
+                                val panel = store.panels.get(composer.key)
+                                if (reference.kind == "folder") {
+                                    panel.directory = reference.target
+                                    panel.section = 0
+                                    // Reopening the panel must load this target, not reuse the previous
+                                    // directory's cached rows. Its existing launch effect loads null listings.
+                                    panel.listing = null
+                                } else panel.open(reference.target)
+                                panelKey = composer.key
+                            }
+                        },
+                        draft = draft,
+                        onDraftChange = { draft = it },
+                        cursor = composer.selection,
+                        onCursorChange = { composer.selection = it; if (draft.take(it).endsWith("@")) referencePicker = activeReference(draft, it) },
+                        attachments = attachments,
+                        onRemoveAttachment = { index -> attachments.removeAt(index) },
+                        onRetryAttachment = { index ->
+                            (attachments.getOrNull(index) as? PendingAttachment.File)?.let { startUpload(it) }
+                        },
+                        // The permission preset is changed through `/permission`, a command the host
+                        // resolves like any other agent operation — refused for a child session. No
+                        // chip rather than a chip whose only outcome is an error.
+                        permissions = permissions.takeIf { currentSubagent == null },
+                        pendingPermission = pendingPermission,
+                        onPermissionPick = { value -> scope.launch { reportPermission(store.setPermissionPreset(value)) } },
+                        contextBreakdown = contextBreakdown,
+                        contextPressure = contextPressure,
+                        // Stop on a child is the subagent interrupt, which only exists for a
+                        // continuable one; offering the button on a one-shot child promised a route
+                        // the host does not have.
+                        running = conversation?.running == true && (currentSubagent?.continuable != false),
+                        // Only an ordinary session and a continuable child can be prompted; every
+                        // other child refuses, and the notice above the composer says so.
+                        enabled = currentSessionId != null && (currentSubagent?.continuable != false),
+                        // A send in flight holds the buttons but not the text field, so the keyboard
+                        // stays up between messages.
+                        submitting = composer.submitting,
+                        preparing = composer.preparing,
+                        onOpenSheet = { sheet = ChatSheet.Commands },
+                        // A lambda, not `::send`. The composer holds this through rememberUpdatedState,
+                        // which keeps what it has when the new value is equal to it, and a reference to a
+                        // local function equals every other reference to that function whatever it
+                        // captured. Each session's `::send` compared equal to the first and was dropped, so
+                        // the button went on sending with the attachment list of whichever session was
+                        // open when this screen first composed. A lambda is rebuilt when what it captures
+                        // changes and compares by identity, so the composer always holds the current one.
+                        onSend = { text -> send(text) },
+                        onSendWith = { text, delivery -> send(text, delivery) },
+                        onStop = { scope.launch { store.cancelTurn() } },
+                        focusTick = composerFocusTick,
+                    )
+                }
 
                 StatsFooter(
                     stats = sessionStats, usage = tokenUsage,
@@ -1011,6 +1015,17 @@ fun ChatScreen(
 
 /** Which sheet, if any, is open over the chat surface. */
 private enum class ChatSheet { Commands, Models, History, Presets, Subagents }
+
+/**
+ * How a descendant asks for the subagents sheet.
+ *
+ * The sheet's state belongs to this screen (`sheet`, private to this file), but the chip that wants
+ * it lives in the composer, one component down. A callback parameter would put that navigation
+ * knowledge on the composer's contract and on every caller between the two; the composition local
+ * keeps it where the state is. Provided around the composer only, and defaulting to a no-op, so the
+ * composer still renders in previews and tests.
+ */
+internal val LocalOpenSubagentsSheet = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * A picked document's display name and size, as its provider reports them.
