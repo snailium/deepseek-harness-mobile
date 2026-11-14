@@ -49,6 +49,22 @@ class OkHttpRpcTransport(
     writeTimeoutMs: Long = 30_000,
     private val authorization: String? = null,
     private val cookie: String? = null,
+    /**
+     * The `Origin` to send, for a `dsh-mobile` gateway; null everywhere else.
+     *
+     * The gateway runs an origin fence over the whole surface, not just its own routes: every
+     * request that is not a GET/HEAD is refused with a bare **403 before any route is reached** when
+     * the header is missing or names an origin it does not answer to. A harness and a relay never
+     * read it, which is why only the gateway transport passes one.
+     */
+    private val origin: String? = null,
+    /**
+     * The CSRF token a gateway issues with the session, sent as [MobileAccess.CSRF_HEADER].
+     *
+     * Checked on every mutation, right after the origin. The cookie proves *who* is asking; this
+     * proves the request was built by the client holding it. Same fence, same 403.
+     */
+    private val csrf: String? = null,
 ) : RpcTransport {
 
     private val base: HttpUrl = baseUrl.toHttpUrl()
@@ -70,6 +86,7 @@ class OkHttpRpcTransport(
                 .header("Content-Type", "application/json")
                 .authorized(authorization)
                 .cookied(cookie)
+                .gatewayHeaders(origin, csrf)
                 .post(body.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
             // Package operations are host-owned and may outlive the ordinary RPC read budget.
@@ -140,6 +157,7 @@ class OkHttpRpcTransport(
             .header("Host", hostHeader)
             .authorized(authorization)
             .cookied(cookie)
+            .gatewayHeaders(origin, csrf)
             .get()
             .build()
         val response = try {
@@ -201,6 +219,7 @@ class OkHttpRpcTransport(
             .header("Host", hostHeader)
             .authorized(authorization)
             .cookied(cookie)
+            .gatewayHeaders(origin, csrf)
             .post(requestBody)
             .build()
         val response = try {
@@ -256,6 +275,21 @@ internal fun Request.Builder.authorized(authorization: String?): Request.Builder
  */
 internal fun Request.Builder.cookied(cookie: String?): Request.Builder =
     if (cookie == null) this else header("Cookie", cookie)
+
+/**
+ * Set the two headers a `dsh-mobile` gateway demands of a mutation, and nothing for a harness or a
+ * relay.
+ *
+ * The fence answers **403** for a mutation with no accepted `Origin`, and **403** again for a
+ * missing or stale CSRF token, in both cases before any route runs and without saying which check
+ * failed. A client that omits one sees a refusal it cannot tell apart from a revoked pairing.
+ */
+internal fun Request.Builder.gatewayHeaders(origin: String?, csrf: String?): Request.Builder {
+    var builder = this
+    if (origin != null) builder = builder.header("Origin", origin)
+    if (csrf != null) builder = builder.header(MobileAccess.CSRF_HEADER, csrf)
+    return builder
+}
 
 /**
  * The `Host` header for requests against [base].

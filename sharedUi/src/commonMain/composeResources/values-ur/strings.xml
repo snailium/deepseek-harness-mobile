@@ -99,11 +99,15 @@
     <string name="connect_unreachable">ناقابل رسائی</string>
     <string name="pair_code_hint">8 ہندسے</string>
     <string name="pair_code_label">پیئرنگ کوڈ</string>
+    <string name="pair_fail_address_required">کمپیوٹر کا پتہ درج کریں (https:// سمیت)، پھر کوڈ دوبارہ استعمال کریں۔</string>
     <string name="pair_fail_certificate">‎%1$s‎ کی کلید وہ نہیں جو اس کوڈ میں بتائی گئی ہے۔ پیئر نہ کریں۔ ہو سکتا ہے اُس پتے پر کوئی اور جواب دے رہا ہو۔</string>
     <string name="pair_fail_code">ریلے کے پیئرنگ صفحے پر دکھایا گیا کوڈ لکھیں۔</string>
     <string name="pair_fail_expired">اس کوڈ کی میعاد ختم ہو چکی ہے۔ نیا کوڈ لینے کے لیے ریلے کا پیئرنگ صفحہ دوبارہ لوڈ کریں۔</string>
+    <string name="pair_fail_gateway_ca">%1$s پر موجود سرٹیفکیٹ وہ نہیں جو یہ کوڈ بتاتا ہے۔ جوڑی نہ بنائیں: کوڈ کسی دوسرے کمپیوٹر کا ہے، یا اُس پتے پر کچھ اور جواب دے رہا ہے۔</string>
+    <string name="pair_fail_gateway_unsupported">یہ بلڈ اِس ڈیوائس پر DSH Mobile گیٹ وے کے ساتھ جوڑی نہیں بنا سکتا۔</string>
     <string name="pair_fail_host_refused">‎%1$s‎ ریلے ہی ہے، مگر اس پتے سے آنے والی درخواستیں وہ مسترد کرتا ہے، اور اس نے کوڈ پڑھا ہی نہیں۔ اُس پتے کو ریلے کی cordis.patch.yml میں publicHostnames میں شامل کر کے دوبارہ چلائیں، یا ریلے تک ایسے پتے سے پہنچیں جسے وہ پہلے سے جانتا ہے۔</string>
     <string name="pair_fail_not_a_code">یہ ریلے کا پیئرنگ کوڈ نہیں ہے۔</string>
+    <string name="pair_fail_not_a_gateway">%1$s نے جواب دیا، مگر وہاں DSH Mobile جوڑی کے راستے نہیں ہیں۔ دیکھیں کہ اُس کمپیوٹر پر dsh-mobile پلگ اِن چل رہا ہے۔</string>
     <string name="pair_fail_not_a_relay">‎%1$s‎ نے جواب دیا، مگر یہ پیئرنگ قبول نہیں کرتا۔ وہی پتہ استعمال کریں جو ریلے نے شروع ہوتے وقت چھاپا تھا، harness کا اپنا پتہ نہیں۔</string>
     <string name="pair_fail_rate_limited">بہت زیادہ کوششیں۔ ‎%1$d‎ سیکنڈ انتظار کر کے دوبارہ کوشش کریں۔</string>
     <string name="pair_fail_rejected">ریلے نے یہ کوڈ مسترد کر دیا۔ کوڈ ایک ہی بار چلتے ہیں اور چند منٹ میں ختم ہو جاتے ہیں۔ پیئرنگ صفحہ دوبارہ لوڈ کر کے نیا کوڈ آزمائیں۔</string>

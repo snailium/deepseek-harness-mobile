@@ -16,3 +16,26 @@ data class RelayIdentity(
     val fingerprint: String?,
     val tokenExpiresAt: Long,
 )
+
+/**
+ * What a successful `dsh-mobile` gateway pairing tells this app about an endpoint.
+ *
+ * Grouped for the same reason as [RelayIdentity]: the device id alone would describe a gateway this
+ * app cannot address, and the CA is meaningless without the id it was verified against.
+ *
+ * [caDer] and [caFingerprint] are both null for a gateway on a publicly trusted certificate — a
+ * tunnel or a reverse proxy — and both set for a LAN one, where the private CA *is* the identity.
+ */
+data class GatewayIdentity(
+    val deviceId: String,
+    val instanceId: String,
+    val caDer: String?,
+    val caFingerprint: String?,
+    /**
+     * The computer installation the gateway named, when it answered with one.
+     *
+     * Nullable because it is a negotiated capability rather than a base field: a gateway older than
+     * 0.6.8 does not have one to give, and a pairing made through one is still a good pairing.
+     */
+    val installationId: String? = null,
+)

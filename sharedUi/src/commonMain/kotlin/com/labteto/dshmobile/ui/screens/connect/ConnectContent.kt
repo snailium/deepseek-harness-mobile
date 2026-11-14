@@ -912,23 +912,23 @@ private fun DiscoveredSection(
                 FoundHarnessCard(
                     authority = host.authority,
                     detail = hostDetail(host),
-                    warn = if (host.isRelay) {
+                    warn = if (host.isCredentialed) {
                         host.hostRefused || host.fingerprint == null
                     } else {
                         host.description == null
                     },
                     actionLabel = when {
-                        host.isRelay && !host.hostRefused -> stringResource(Res.string.connect_relay_pair_this)
-                        !host.isRelay && host.description != null -> stringResource(Res.string.connect_button)
+                        host.isCredentialed && !host.hostRefused -> stringResource(Res.string.connect_relay_pair_this)
+                        !host.isCredentialed && host.description != null -> stringResource(Res.string.connect_button)
                         else -> null
                     },
-                    tagText = if (host.isRelay) {
+                    tagText = if (host.isCredentialed) {
                         stringResource(Res.string.connect_relay_refused)
                     } else {
                         stringResource(Res.string.connect_found_untrusted)
                     },
                     onAction = {
-                        if (host.isRelay) {
+                        if (host.isCredentialed) {
                             if (!host.hostRefused) onPair(host.baseUrl)
                         } else if (host.description != null) {
                             onConnect(host)
@@ -945,7 +945,7 @@ private fun DiscoveredSection(
 private fun hostDetail(host: DiscoveredHost): String {
     val description = host.description
     return when {
-        host.isRelay -> if (host.hostRefused) {
+        host.isCredentialed -> if (host.hostRefused) {
             stringResource(Res.string.connect_relay_refused_hint, host.authority)
         } else {
             listOf(

@@ -74,6 +74,11 @@ internal fun carrierMessage(status: Int, body: String? = null): String = when (s
     429 -> "rate limited before the harness (HTTP 429)"
     // A relay or reverse proxy answered and the harness behind it did not.
     502 -> "nothing answered behind the relay (HTTP 502)"
+    // A gateway in front of the harness ran out of its own patience (`upstream_timeout`) while the
+    // harness was still working. Distinct from 502 on purpose: nothing is down, the work is simply
+    // still running, so the reader should wait rather than reconnect.
+    504 -> refusalReason(body)?.let { "the gateway stopped waiting for the harness: $it (HTTP 504)" }
+        ?: "the gateway stopped waiting for the harness (HTTP 504)"
     // A relay in front of the harness runs its own fence, and when it refuses, the harness never
     // sees the request at all — so naming the harness sends people to debug the wrong machine.
     // The relay says why in the body; when it does, that reason is the message. Otherwise the

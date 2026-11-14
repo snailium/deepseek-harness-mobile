@@ -3,6 +3,7 @@ package com.labteto.dshmobile.ui.screens.pair
 import androidx.compose.runtime.Composable
 import com.labteto.dshmobile.connection.HostConfig
 import com.labteto.dshmobile.connection.RelayIdentity
+import com.labteto.dshmobile.core.wire.MobileAccessInvite
 import com.labteto.dshmobile.core.wire.ObservedKey
 import com.labteto.dshmobile.core.wire.PlainHttp
 
@@ -55,6 +56,23 @@ interface PairPorts {
     /** Keep the bearer token the relay showed once, against the id [rememberRelay] returned. */
     suspend fun storeToken(hostId: String, token: String)
 
+    /**
+     * Enrol this device with a `dsh-mobile` gateway, and remember the endpoint it belongs to.
+     *
+     * A different product from a relay with a different credential model, which is why it is a
+     * second entry point rather than a flag on the first: the gateway mints a durable *device* token
+     * plus a short-lived session, pins a CA instead of a public key, and identifies an endpoint by
+     * its own instance id. The whole exchange — read its metadata and CA over a connection that
+     * cannot be verified yet, check that CA against the invitation, claim over a connection pinned to
+     * it, store the result in the order everything downstream depends on — lives behind this call,
+     * because the parts that need a socket are the platform's.
+     *
+     * [invite] is what the QR or the pasted key said. [declared] is the address the user typed beside
+     * it, which a bare key needs and a link already carries.
+     */
+    suspend fun enrolGateway(invite: MobileAccessInvite, declared: String?, label: String): GatewayEnrolment =
+        GatewayEnrolment.Unsupported
+
     /** Start connecting to the relay that was just paired. Progress and failure are the connection's own. */
     suspend fun connect(config: HostConfig)
 }
@@ -72,3 +90,21 @@ interface PairPorts {
  * - [onTypeCode]: close the scanner and focus the code field, the way out that needs no camera.
  */
 typealias PairScanner = @Composable (onClose: () -> Unit, onDecoded: (String) -> Unit, onTypeCode: () -> Unit) -> Unit
+
+/** What an attempt to enrol with a gateway produced. */
+sealed interface GatewayEnrolment {
+    /** Enrolled: the endpoint is remembered, credentialed, and ready to connect. */
+    data class Enrolled(val host: HostConfig) : GatewayEnrolment
+
+    /** Not enrolled, and why — the same vocabulary the relay path already shows. */
+    data class Failed(val failure: PairFailure) : GatewayEnrolment
+
+    /**
+     * This platform has no gateway pairing.
+     *
+     * iOS: the exchange is written against OkHttp, which only Android has. Said as its own case
+     * rather than a generic failure so the screen can be honest about a missing feature instead of
+     * blaming the address.
+     */
+    data object Unsupported : GatewayEnrolment
+}

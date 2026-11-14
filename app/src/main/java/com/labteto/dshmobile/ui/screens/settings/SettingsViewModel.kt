@@ -80,7 +80,7 @@ class SettingsViewModel @Inject constructor(
 
     /** The port the "this phone" record uses; 3080 until the connect screen says otherwise. */
     val loopbackPort: StateFlow<Int> = hostsStore.hosts
-        .map { hosts -> hosts.firstOrNull { it.isLoopback && !it.isRelay }?.port ?: DEFAULT_PORT }
+        .map { hosts -> hosts.firstOrNull { it.isLoopback && !it.isCredentialed }?.port ?: DEFAULT_PORT }
         .stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_PORT)
 
     /** How many harnesses the phone remembers, so "forget them" can say how many it means. */
@@ -112,7 +112,7 @@ class SettingsViewModel @Inject constructor(
     fun refreshLoopback() {
         viewModelScope.launch {
             val port = loopbackPort.value
-            val known = hostsStore.hosts.first().firstOrNull { it.isLoopback && !it.isRelay && it.port == port }
+            val known = hostsStore.hosts.first().firstOrNull { it.isLoopback && !it.isCredentialed && it.port == port }
             _loopback.value = runCatching {
                 discoveryEngine.probeOutcome(LOOPBACK, port, ProbeTimeouts.Manual, preflight = true, config = known)
             }.getOrElse { ProbeOutcome.Other(it.message ?: "probe failed") }.toLoopbackStatus()

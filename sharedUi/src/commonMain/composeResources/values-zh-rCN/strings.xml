@@ -99,11 +99,15 @@
     <string name="connect_unreachable">无法连接</string>
     <string name="pair_code_hint">8 位数字</string>
     <string name="pair_code_label">配对码</string>
+    <string name="pair_fail_address_required">请填写电脑地址（含 https://），然后重新使用该配对码。</string>
     <string name="pair_fail_certificate">%1$s 的密钥与该配对码指明的不一致。请不要配对，该地址上可能是别的设备在应答。</string>
     <string name="pair_fail_code">请输入中继配对页面上显示的配对码。</string>
     <string name="pair_fail_expired">该配对码已失效。请刷新中继的配对页面获取新的配对码。</string>
+    <string name="pair_fail_gateway_ca">%1$s 提供的证书与这枚配对码指定的不一致。请勿配对：该码属于另一台电脑，或者该地址上有其他服务在应答。</string>
+    <string name="pair_fail_gateway_unsupported">此版本无法在本设备上与 DSH Mobile 网关配对。</string>
     <string name="pair_fail_host_refused">%1$s 是中继，但它拒绝以该地址发来的请求，配对码根本没有被读取。请把该地址加入中继 cordis.patch.yml 的 publicHostnames 并重启，或改用它已知的地址访问中继。</string>
     <string name="pair_fail_not_a_code">这不是中继配对码。</string>
+    <string name="pair_fail_not_a_gateway">%1$s 有响应，但未提供 DSH Mobile 配对接口。请确认那台电脑上的 dsh-mobile 插件正在运行。</string>
     <string name="pair_fail_not_a_relay">%1$s 有响应，但不接受配对。请使用中继启动时显示的地址，而不是 harness 自己的地址。</string>
     <string name="pair_fail_rate_limited">尝试次数过多。请等待 %1$d 秒后重试。</string>
     <string name="pair_fail_rejected">中继拒绝了该配对码。配对码只能使用一次，并会在几分钟后失效，请刷新配对页面并使用新的配对码。</string>

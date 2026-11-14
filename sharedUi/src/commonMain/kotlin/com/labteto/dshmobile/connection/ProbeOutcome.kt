@@ -156,3 +156,38 @@ fun probeOutcomeOf(kind: TransportFailure?, relay: Boolean, detail: String): Pro
         TransportFailure.OTHER, null,
         -> ProbeOutcome.Other(detail)
     }
+
+/**
+ * The live channel's connect budget.
+ *
+ * Bounded on purpose: a link that will not open is a link problem, and no amount of waiting turns a
+ * refused socket into a working one.
+ */
+const val LIVE_CONNECT_TIMEOUT_MS = 30_000L
+
+/**
+ * The live channel's read budget: none. OkHttp's own `0`, and the point of this pair of functions.
+ *
+ * A response wait is gated on work the *host* does, and a request the host is working on puts
+ * nothing on the wire while it works — OkHttp's read timeout is an *idle* timeout, so a host working
+ * perfectly looks exactly like a host that has died. `/compact` is the case that found it: it
+ * summarizes a whole session, and this app killed it at exactly 30s while the same command was still
+ * running. The gateway in front of it had made the same mistake in the same place
+ * (`upstreamTimeoutMs`, 30s), which is why the bug appeared from both sides at once.
+ *
+ * What still bounds it: [LIVE_CONNECT_TIMEOUT_MS] for the link, the transport's write timeout for
+ * the upload, and cancellation for the caller. Liveness does not depend on this — the mux reports a
+ * dead link on its own, which is why removing the deadline does not hide a disconnection.
+ */
+const val NO_READ_DEADLINE_MS = 0L
+
+/** Connect budget for a client: the probe's own, or the live channel's. */
+fun connectTimeoutFor(probe: ProbeTimeouts?): Long = probe?.connectMs ?: LIVE_CONNECT_TIMEOUT_MS
+
+/**
+ * Read budget for a client: the probe's own, or none on the live channel.
+ *
+ * Both ends matter. A probe keeps the short budget it was given — a sweep of 254 addresses is
+ * decided by it — while a live request is never cut off for being quiet.
+ */
+fun readTimeoutFor(probe: ProbeTimeouts?): Long = probe?.readMs ?: NO_READ_DEADLINE_MS

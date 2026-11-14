@@ -2,6 +2,7 @@ package com.labteto.dshmobile.ui.screens.pair
 
 import com.labteto.dshmobile.connection.HostConfig
 import com.labteto.dshmobile.connection.RelayIdentity
+import com.labteto.dshmobile.core.wire.MobileAccessInvite
 import com.labteto.dshmobile.core.wire.ObservedKey
 import com.labteto.dshmobile.core.wire.PlainHttp
 import com.labteto.dshmobile.core.wire.PlainHttpRequest
@@ -78,6 +79,22 @@ class PairControllerTest {
 
         override suspend fun connect(config: HostConfig) {
             events += "connect:${config.id}"
+        }
+
+        /** Scripted gateway enrolment; records what it was asked so the routing can be asserted. */
+        var enrolment: GatewayEnrolment = GatewayEnrolment.Enrolled(
+            HostConfig(id = "gw", name = "dsh2", host = "192.168.111.90", port = 3443, useTls = true, gatewayDeviceId = "dev"),
+        )
+        val gatewayAsks = mutableListOf<Pair<MobileAccessInvite, String?>>()
+
+        override suspend fun enrolGateway(
+            invite: MobileAccessInvite,
+            declared: String?,
+            label: String,
+        ): GatewayEnrolment {
+            gatewayAsks += invite to declared
+            events += "gateway:${invite.instanceId}:$label"
+            return enrolment
         }
     }
 
@@ -366,5 +383,87 @@ class PairControllerTest {
 
     private companion object {
         const val PAIRED_BODY = """{"deviceId":"d1","token":"device-token","expiresAt":1900000000000,"fingerprint":"pinned-by-relay=="}"""
+    }
+
+    // ---------------------------------------------------------------- gateways
+
+    private val gatewayKey = "dsh2." + "a".repeat(64) + ".tok-123"
+
+    @Test
+    fun aGatewayKeySurvivesTheCodeFieldInsteadOfBeingReducedToDigits() = runTest {
+        val rig = rig()
+        rig.controller.setCode(gatewayKey)
+        // Filtering this to digits would leave "2123" — a relay code that belongs to nobody — and
+        // the claim would fail with "the relay refused that code", which reads as an expired QR.
+        assertEquals(gatewayKey, rig.state.code)
+    }
+
+    @Test
+    fun aGatewayKeyAndAnAddressGoToGatewayEnrolment() = runTest {
+        val rig = rig()
+        rig.controller.setUrl("https://192.168.111.90:3443")
+        rig.controller.setCode(gatewayKey)
+        rig.controller.submit()
+        runCurrent()
+
+        assertEquals(1, rig.ports.gatewayAsks.size)
+        val (invite, declared) = rig.ports.gatewayAsks.single()
+        assertEquals("a".repeat(64), invite.instanceId)
+        assertEquals("tok-123", invite.token)
+        // A bare key names no origin, so the typed address is the only thing that can supply one.
+        assertEquals("https://192.168.111.90:3443", declared)
+        assertNull(invite.origin)
+        assertTrue("a dsh2 key promises a CA to pin", invite.pinsPairingCa)
+        // The relay was never spoken to: its grammar has nothing to say about a gateway key.
+        assertTrue(rig.relay.requests.isEmpty())
+    }
+
+    @Test
+    fun aGatewayKeyWithNoAddressAsksForOneRatherThanGuessing() = runTest {
+        val rig = rig()
+        rig.controller.setCode(gatewayKey)
+        rig.controller.submit()
+        runCurrent()
+        assertTrue("nothing can be claimed without an address", rig.ports.gatewayAsks.isEmpty())
+        // Said as a question rather than a failure: the key is fine, the field beside it is empty.
+        assertEquals(PairFailure.AddressRequired, rig.state.failure)
+    }
+
+    @Test
+    fun aGatewayQrRoutesToEnrolmentAndThenPairs() = runTest {
+        val rig = rig()
+        rig.controller.onScanned(gatewayKey)
+        runCurrent()
+
+        assertEquals(1, rig.ports.gatewayAsks.size)
+        // The endpoint that was just enrolled is what connects, and the screen is told to close.
+        assertNotNull(rig.state.paired)
+        assertEquals("gw", rig.state.paired?.id)
+        assertTrue(rig.ports.events.any { it.startsWith("gateway:") })
+    }
+
+    @Test
+    fun aGatewayThatRefusesSurfacesItsOwnFailure() = runTest {
+        val rig = rig()
+        rig.ports.enrolment = GatewayEnrolment.Failed(PairFailure.NotAGateway("192.168.111.90:3443"))
+        rig.controller.setUrl("https://192.168.111.90:3443")
+        rig.controller.setCode(gatewayKey)
+        rig.controller.submit()
+        runCurrent()
+
+        assertEquals(PairFailure.NotAGateway("192.168.111.90:3443"), rig.state.failure)
+        assertNull(rig.state.paired)
+    }
+
+    @Test
+    fun aPlatformWithNoGatewayPairingSaysSoRatherThanBlamingTheAddress() = runTest {
+        val rig = rig()
+        rig.ports.enrolment = GatewayEnrolment.Unsupported
+        rig.controller.setUrl("https://192.168.111.90:3443")
+        rig.controller.setCode(gatewayKey)
+        rig.controller.submit()
+        runCurrent()
+
+        assertEquals(PairFailure.GatewayUnsupported, rig.state.failure)
     }
 }

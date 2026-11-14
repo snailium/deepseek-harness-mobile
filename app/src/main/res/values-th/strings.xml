@@ -534,5 +534,9 @@
     <string name="quota_compact_hour">ชม</string>
     <string name="quota_compact_minute">นาที</string>
     <string name="quota_other">ขีดจำกัดอื่น</string>
+    <string name="pair_fail_address_required">กรอกที่อยู่ของคอมพิวเตอร์ (รวม https://) แล้วใช้รหัสอีกครั้ง</string>
+    <string name="pair_fail_gateway_ca">ใบรับรองที่ %1$s ไม่ใช่ใบที่รหัสนี้ระบุ อย่าจับคู่: รหัสนี้เป็นของคอมพิวเตอร์เครื่องอื่น หรือมีอย่างอื่นตอบที่อยู่นี้</string>
+    <string name="pair_fail_gateway_unsupported">บิลด์นี้จับคู่กับเกตเวย์ DSH Mobile บนอุปกรณ์นี้ไม่ได้</string>
+    <string name="pair_fail_not_a_gateway">%1$s ตอบกลับ แต่ไม่มีเส้นทางการจับคู่ของ DSH Mobile ตรวจสอบว่าปลั๊กอิน dsh-mobile ทำงานอยู่บนคอมพิวเตอร์เครื่องนั้น</string>
     <string name="quota_remaining_percent">คงเหลือ: %1$s</string>
 </resources>

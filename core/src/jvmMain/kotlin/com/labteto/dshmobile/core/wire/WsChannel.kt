@@ -34,6 +34,14 @@ open class WsChannel(
     private val sink: WsChannelSink,
     private val authorization: String? = null,
     private val cookie: String? = null,
+    /**
+     * The `Origin` to send on the upgrade, or null to send none.
+     *
+     * A `dsh-mobile` gateway runs the same fence on the WebSocket path as on a POST, and refuses a
+     * handshake that carries no origin it accepts with the same bare 403. A relay and a bare harness
+     * never read the header, so this stays null for them.
+     */
+    private val origin: String? = null,
 ) : MuxSocket {
     @Volatile
     private var webSocket: WebSocket? = null
@@ -74,10 +82,12 @@ open class WsChannel(
     override fun start() {
         if (started) return
         started = true
+        val origin = origin
         val request = Request.Builder()
             .url(url)
             .authorized(authorization)
             .cookied(cookie)
+            .apply { if (origin != null) header("Origin", origin) }
             .build()
         webSocket = client.newWebSocket(request, listener)
     }

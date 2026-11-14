@@ -737,7 +737,10 @@ private fun SessionCard(
     var renaming by remember(session.sessionId) { mutableStateOf(false) }
     val modeLabel = when {
         host == null -> null
-        host.isRelay -> stringResource(R.string.connect_mode_relay)
+        // `isCredentialed`: a paired gateway is reached the same way a relay is — through a device
+        // credential this app holds, not by being on the same subnet — so printing "Local network"
+        // for one was the panel contradicting how it was actually connected.
+        host.isCredentialed -> stringResource(R.string.connect_mode_relay)
         host.isLoopback -> stringResource(R.string.connect_mode_loopback)
         else -> stringResource(R.string.connect_mode_lan)
     }

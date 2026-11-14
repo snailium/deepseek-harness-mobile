@@ -112,6 +112,16 @@ interface ConnectNetwork {
     /** Relays that advertise themselves (mDNS). */
     suspend fun browseRelays(onFound: (DiscoveredHost) -> Unit = {}): List<DiscoveredHost>
 
+    /**
+     * `dsh-mobile` gateways found by broadcast, which is the path their own app uses.
+     *
+     * A gateway answers a UDP datagram sent to its listener port, so this reaches one whose mDNS
+     * advertisement Android's resolver dropped. Defaults to finding nothing: only Android has the
+     * socket, and a platform without it should say "no gateways" rather than omit the call.
+     */
+    suspend fun broadcastGateways(onFound: (DiscoveredHost) -> Unit = {}): List<DiscoveredHost> =
+        emptyList()
+
     /** True when [host] is an IPv4 literal in one of this device's own /24s (or is not a literal). */
     suspend fun isOnLocalSubnet(host: String): Boolean
 

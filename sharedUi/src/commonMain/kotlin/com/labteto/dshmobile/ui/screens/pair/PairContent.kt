@@ -52,6 +52,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.shared.resources.Res
 import com.labteto.dshmobile.shared.resources.common_back
+import com.labteto.dshmobile.shared.resources.pair_fail_address_required
+import com.labteto.dshmobile.shared.resources.pair_fail_gateway_ca
+import com.labteto.dshmobile.shared.resources.pair_fail_gateway_unsupported
+import com.labteto.dshmobile.shared.resources.pair_fail_not_a_gateway
 import com.labteto.dshmobile.shared.resources.pair_code_hint
 import com.labteto.dshmobile.shared.resources.pair_code_label
 import com.labteto.dshmobile.shared.resources.pair_fail_certificate
@@ -473,6 +477,11 @@ private fun PairFailureCard(failure: PairFailure) {
         is PairFailure.Unreachable -> stringResource(Res.string.pair_fail_unreachable, failure.authority)
         is PairFailure.CertificateMismatch ->
             stringResource(Res.string.pair_fail_certificate, failure.authority)
+        PairFailure.AddressRequired -> stringResource(Res.string.pair_fail_address_required)
+        is PairFailure.NotAGateway -> stringResource(Res.string.pair_fail_not_a_gateway, failure.authority)
+        is PairFailure.GatewayCaMismatch ->
+            stringResource(Res.string.pair_fail_gateway_ca, failure.authority)
+        PairFailure.GatewayUnsupported -> stringResource(Res.string.pair_fail_gateway_unsupported)
         PairFailure.InvalidUrl -> stringResource(Res.string.pair_fail_url)
         PairFailure.InvalidCode -> stringResource(Res.string.pair_fail_code)
     }

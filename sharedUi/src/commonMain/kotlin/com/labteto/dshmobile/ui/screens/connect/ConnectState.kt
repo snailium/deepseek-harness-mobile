@@ -113,12 +113,15 @@ data class ConnectUiState(
     val unknownDiscovered: List<DiscoveredHost>
         get() {
             val known = remembered.map { it.authority }.toSet()
-            return discovered.filterNot { it.authority in known }
+            // Same partition as [visibleHosts]: a relay or gateway the sweep found is a relay-mode
+            // find, and listing it under local network put a gateway in the wrong tab while its own
+            // pairing notice sat in the other one.
+            return discovered.filterNot { it.authority in known }.filter { it.belongsTo(mode) }
         }
 
-    /** Whether the endpoint currently being attempted is a paired relay. */
+    /** Whether the endpoint currently being attempted is a paired endpoint (relay or gateway). */
     val attemptingRelay: Boolean
-        get() = remembered.firstOrNull { it.authority == attempted }?.isRelay == true
+        get() = remembered.firstOrNull { it.authority == attempted }?.isCredentialed == true
 
     /**
      * Origin of the endpoint being attempted, for a "pair again" that lands prefilled.

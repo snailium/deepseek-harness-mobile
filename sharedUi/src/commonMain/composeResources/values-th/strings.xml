@@ -99,11 +99,15 @@
     <string name="connect_unreachable">เข้าถึงไม่ได้</string>
     <string name="pair_code_hint">8 หลัก</string>
     <string name="pair_code_label">รหัสจับคู่</string>
+    <string name="pair_fail_address_required">กรอกที่อยู่ของคอมพิวเตอร์ (รวม https://) แล้วใช้รหัสอีกครั้ง</string>
     <string name="pair_fail_certificate">กุญแจที่ %1$s ไม่ตรงกับที่รหัสนี้ระบุไว้ อย่าเพิ่งจับคู่ เพราะอาจมีเครื่องอื่นตอบแทนอยู่ที่ที่อยู่นั้น</string>
     <string name="pair_fail_code">พิมพ์รหัสที่แสดงบนหน้าจับคู่ของรีเลย์</string>
     <string name="pair_fail_expired">รหัสนี้หมดอายุแล้ว โหลดหน้าจับคู่ของรีเลย์ใหม่เพื่อรับรหัสใหม่</string>
+    <string name="pair_fail_gateway_ca">ใบรับรองที่ %1$s ไม่ใช่ใบที่รหัสนี้ระบุ อย่าจับคู่: รหัสนี้เป็นของคอมพิวเตอร์เครื่องอื่น หรือมีอย่างอื่นตอบที่อยู่นี้</string>
+    <string name="pair_fail_gateway_unsupported">บิลด์นี้จับคู่กับเกตเวย์ DSH Mobile บนอุปกรณ์นี้ไม่ได้</string>
     <string name="pair_fail_host_refused">%1$s เป็นรีเลย์จริง แต่ปฏิเสธคำขอที่ส่งมาด้วยที่อยู่นี้ จึงยังไม่ได้อ่านรหัสเลย ให้เพิ่มที่อยู่นั้นลงใน publicHostnames ในไฟล์ cordis.patch.yml ของรีเลย์แล้วรีสตาร์ท หรือเข้าถึงรีเลย์ด้วยที่อยู่ที่รู้จักอยู่แล้ว</string>
     <string name="pair_fail_not_a_code">นี่ไม่ใช่รหัสจับคู่รีเลย์</string>
+    <string name="pair_fail_not_a_gateway">%1$s ตอบกลับ แต่ไม่มีเส้นทางการจับคู่ของ DSH Mobile ตรวจสอบว่าปลั๊กอิน dsh-mobile ทำงานอยู่บนคอมพิวเตอร์เครื่องนั้น</string>
     <string name="pair_fail_not_a_relay">%1$s ตอบกลับ แต่ไม่รับการจับคู่ ให้ใช้ที่อยู่ที่รีเลย์แสดงตอนเริ่มทำงาน ไม่ใช่ที่อยู่ของ harness เอง</string>
     <string name="pair_fail_rate_limited">ลองหลายครั้งเกินไป รอ %1$d วินาทีแล้วลองอีกครั้ง</string>
     <string name="pair_fail_rejected">รีเลย์ไม่รับรหัสนี้ รหัสใช้ได้ครั้งเดียวและหมดอายุภายในไม่กี่นาที โหลดหน้าจับคู่ใหม่แล้วลองรหัสใหม่</string>

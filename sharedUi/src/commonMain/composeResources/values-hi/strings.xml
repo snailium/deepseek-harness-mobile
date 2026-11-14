@@ -99,11 +99,15 @@
     <string name="connect_unreachable">पहुँच से बाहर</string>
     <string name="pair_code_hint">8 अंक</string>
     <string name="pair_code_label">पेयरिंग कोड</string>
+    <string name="pair_fail_address_required">कंप्यूटर का पता डालें (https:// सहित), फिर कोड दोबारा इस्तेमाल करें।</string>
     <string name="pair_fail_certificate">%1$s की कुंजी वह नहीं है जो इस कोड में बताई गई है। पेयर न करें। उस पते पर कोई और जवाब दे रहा हो सकता है।</string>
     <string name="pair_fail_code">रिले के पेयरिंग पेज पर दिख रहा कोड लिखें।</string>
     <string name="pair_fail_expired">इस कोड की मियाद खत्म हो चुकी है। नया कोड पाने के लिए रिले का पेयरिंग पेज दोबारा लोड करें।</string>
+    <string name="pair_fail_gateway_ca">%1$s पर मौजूद प्रमाणपत्र वह नहीं है जो यह कोड बताता है। पेयर न करें: कोड किसी दूसरे कंप्यूटर का है, या उस पते पर कुछ और जवाब दे रहा है।</string>
+    <string name="pair_fail_gateway_unsupported">यह बिल्ड इस डिवाइस पर DSH Mobile गेटवे के साथ पेयर नहीं कर सकता।</string>
     <string name="pair_fail_host_refused">%1$s रिले ही है, पर इस पते से आए अनुरोध वह नहीं मानता, इसलिए कोड पढ़ा ही नहीं गया। उस पते को रिले की cordis.patch.yml में publicHostnames में जोड़कर दोबारा चालू करें, या रिले तक ऐसे पते से पहुँचें जिसे वह पहले से जानता है।</string>
     <string name="pair_fail_not_a_code">यह रिले पेयरिंग कोड नहीं है।</string>
+    <string name="pair_fail_not_a_gateway">%1$s ने जवाब दिया, पर वहाँ DSH Mobile पेयरिंग रूट नहीं हैं। जाँचें कि उस कंप्यूटर पर dsh-mobile प्लगइन चल रहा है।</string>
     <string name="pair_fail_not_a_relay">%1$s ने जवाब दिया, पर वह पेयरिंग नहीं लेता। रिले ने शुरू होते समय जो पता दिखाया था, वही इस्तेमाल करें, harness का अपना पता नहीं।</string>
     <string name="pair_fail_rate_limited">बहुत ज़्यादा कोशिशें। %1$d सेकंड रुकें और फिर कोशिश करें।</string>
     <string name="pair_fail_rejected">रिले ने यह कोड नहीं माना। कोड सिर्फ़ एक बार चलते हैं और कुछ मिनट में खत्म हो जाते हैं। पेयरिंग पेज दोबारा लोड करके नया कोड आज़माएँ।</string>

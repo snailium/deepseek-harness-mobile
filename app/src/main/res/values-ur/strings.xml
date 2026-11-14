@@ -534,5 +534,9 @@
     <string name="quota_compact_hour">گھ</string>
     <string name="quota_compact_minute">منٹ</string>
     <string name="quota_other">دیگر حد</string>
+    <string name="pair_fail_address_required">کمپیوٹر کا پتہ درج کریں (https:// سمیت)، پھر کوڈ دوبارہ استعمال کریں۔</string>
+    <string name="pair_fail_gateway_ca">%1$s پر موجود سرٹیفکیٹ وہ نہیں جو یہ کوڈ بتاتا ہے۔ جوڑی نہ بنائیں: کوڈ کسی دوسرے کمپیوٹر کا ہے، یا اُس پتے پر کچھ اور جواب دے رہا ہے۔</string>
+    <string name="pair_fail_gateway_unsupported">یہ بلڈ اِس ڈیوائس پر DSH Mobile گیٹ وے کے ساتھ جوڑی نہیں بنا سکتا۔</string>
+    <string name="pair_fail_not_a_gateway">%1$s نے جواب دیا، مگر وہاں DSH Mobile جوڑی کے راستے نہیں ہیں۔ دیکھیں کہ اُس کمپیوٹر پر dsh-mobile پلگ اِن چل رہا ہے۔</string>
     <string name="quota_remaining_percent">باقی: %1$s</string>
 </resources>

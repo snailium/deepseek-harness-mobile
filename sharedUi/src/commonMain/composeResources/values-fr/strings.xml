@@ -99,11 +99,15 @@
     <string name="connect_unreachable">Injoignable</string>
     <string name="pair_code_hint">8 chiffres</string>
     <string name="pair_code_label">Code d'appairage</string>
+    <string name="pair_fail_address_required">Saisissez l'adresse de l'ordinateur, https:// compris, puis réutilisez le code.</string>
     <string name="pair_fail_certificate">La clé de %1$s n'est pas celle indiquée par ce code. N'appairez pas : autre chose répond peut-être à cette adresse.</string>
     <string name="pair_fail_code">Saisissez le code affiché sur la page d'appairage du relais.</string>
     <string name="pair_fail_expired">Ce code a expiré. Rechargez la page d'appairage du relais pour en obtenir un nouveau.</string>
+    <string name="pair_fail_gateway_ca">Le certificat sur %1$s n'est pas celui que désigne ce code. Ne pas appairer : le code appartient à un autre ordinateur, ou autre chose répond à cette adresse.</string>
+    <string name="pair_fail_gateway_unsupported">Cette version ne peut pas s'appairer avec une passerelle DSH Mobile sur cet appareil.</string>
     <string name="pair_fail_host_refused">%1$s est bien un relais, mais il refuse les requêtes envoyées à cette adresse, et le code n'a jamais été lu. Ajoutez cette adresse à publicHostnames dans le cordis.patch.yml du relais et redémarrez, ou joignez le relais par une adresse qu'il connaît déjà.</string>
     <string name="pair_fail_not_a_code">Ce n'est pas un code d'appairage de relais.</string>
+    <string name="pair_fail_not_a_gateway">%1$s a répondu, mais n'expose pas les routes d'appairage DSH Mobile. Vérifiez que le plugin dsh-mobile tourne sur cet ordinateur.</string>
     <string name="pair_fail_not_a_relay">%1$s a répondu, mais n'accepte pas les appairages. Utilisez l'adresse affichée par le relais au démarrage, pas celle du harness.</string>
     <string name="pair_fail_rate_limited">Trop de tentatives. Attendez %1$d secondes et réessayez.</string>
     <string name="pair_fail_rejected">Le relais a refusé ce code. Les codes ne servent qu'une fois et expirent après quelques minutes. Rechargez la page d'appairage et essayez le nouveau.</string>
