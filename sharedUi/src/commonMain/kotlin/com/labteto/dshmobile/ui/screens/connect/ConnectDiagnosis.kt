@@ -102,7 +102,16 @@ sealed interface ConnectFailure {
          * meaning "add this address to the harness's trusted hosts", because the two arrive as the
          * same status with no body a WebSocket upgrade could carry.
          */
-        fun from(outcome: ProbeOutcome, relay: Boolean = false): ConnectFailure = when (outcome) {
+        fun from(
+            outcome: ProbeOutcome,
+            relay: Boolean = false,
+            /**
+             * Whether a `dsh-mobile` gateway sits in front. It changes one reading: a gateway
+             * answers 401 when *this device's* session has been refused, where behind a relay the
+             * same status is the relay's own upstream sign-in — which the phone cannot fix.
+             */
+            gateway: Boolean = false,
+        ): ConnectFailure = when (outcome) {
             is ProbeOutcome.Reachable -> Other("")
             ProbeOutcome.PairingRequired -> PairingRequired
             ProbeOutcome.CertificateChanged -> CertificateChanged
@@ -112,7 +121,13 @@ sealed interface ConnectFailure {
             // the branch below still covers a 401 that reaches here with a relay in front without
             // having been through `DiscoveryEngine.probeOutcome`.
             ProbeOutcome.RelayUnauthenticated -> RelayUnauthenticated
-            ProbeOutcome.Unauthenticated -> if (relay) RelayUnauthenticated else Unauthenticated
+            ProbeOutcome.Unauthenticated -> when {
+                // A gateway's 401 is this device's credential, refused after the transport's own
+                // renewal retry — so pairing again is the remedy, not a browser sign-in.
+                gateway -> PairingRequired
+                relay -> RelayUnauthenticated
+                else -> Unauthenticated
+            }
             ProbeOutcome.Refused -> Refused
             ProbeOutcome.Timeout -> Timeout
             ProbeOutcome.DnsFailure -> DnsFailure
@@ -125,9 +140,13 @@ sealed interface ConnectFailure {
         }
 
         /** Map a failure from inside the connection loop's readiness handshake. */
-        fun from(failure: GenerationFailure, relay: Boolean = false): ConnectFailure = when (failure) {
+        fun from(
+            failure: GenerationFailure,
+            relay: Boolean = false,
+            gateway: Boolean = false,
+        ): ConnectFailure = when (failure) {
             is GenerationFailure.MuxTimedOut -> StreamsBlocked
-            is GenerationFailure.MuxFailed -> fromKind(failure.kind, failure.message, StreamsBlocked, relay)
+            is GenerationFailure.MuxFailed -> fromKind(failure.kind, failure.message, StreamsBlocked, relay, gateway)
             // The ready frame replaced `host.describe` as the last handshake step, so this is where
             // "reached it, could not finish" now lands.
             is GenerationFailure.ReadyFailed -> fromKind(
@@ -135,6 +154,7 @@ sealed interface ConnectFailure {
                 failure.error.message,
                 Other(failure.error.message),
                 relay,
+                gateway,
             )
         }
 
@@ -143,10 +163,15 @@ sealed interface ConnectFailure {
             message: String?,
             fallback: ConnectFailure,
             relay: Boolean = false,
+            gateway: Boolean = false,
         ): ConnectFailure = when (kind) {
             TransportFailure.CERTIFICATE_PIN -> CertificateChanged
-            TransportFailure.TRUST_FENCE -> if (relay) PairingRequired else TrustFence
-            TransportFailure.UNAUTHENTICATED -> if (relay) RelayUnauthenticated else Unauthenticated
+            TransportFailure.TRUST_FENCE -> if (relay || gateway) PairingRequired else TrustFence
+            TransportFailure.UNAUTHENTICATED -> when {
+                gateway -> PairingRequired
+                relay -> RelayUnauthenticated
+                else -> Unauthenticated
+            }
             TransportFailure.REFUSED -> Refused
             TransportFailure.TIMEOUT, TransportFailure.UNREACHABLE -> Timeout
             TransportFailure.DNS -> DnsFailure

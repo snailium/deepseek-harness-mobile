@@ -99,11 +99,15 @@
     <string name="connect_unreachable">Unreachable</string>
     <string name="pair_code_hint">8 digits</string>
     <string name="pair_code_label">Pairing code</string>
+    <string name="pair_fail_address_required">Enter the computer's address, including https://, then use the code again.</string>
     <string name="pair_fail_certificate">The key at %1$s isn't the one this code names. Don't pair. Something else may be answering at that address.</string>
     <string name="pair_fail_code">Enter the code shown on the relay's pairing page.</string>
     <string name="pair_fail_expired">That code has expired. Reload the relay's pairing page for a new one.</string>
+    <string name="pair_fail_gateway_ca">The certificate at %1$s isn't the one this code names. Don't pair: the code belongs to a different computer, or something else is answering there.</string>
+    <string name="pair_fail_gateway_unsupported">This build can't pair with a DSH Mobile gateway on this device.</string>
     <string name="pair_fail_host_refused">%1$s is a relay, but it refuses requests sent to this address, so the code was never read. Add that address to publicHostnames in the relay's cordis.patch.yml and restart, or use an address the relay already knows.</string>
     <string name="pair_fail_not_a_code">That isn't a relay pairing code.</string>
+    <string name="pair_fail_not_a_gateway">%1$s answered, but nothing there serves the DSH Mobile pairing routes. Check that the dsh-mobile plugin is running on that computer.</string>
     <string name="pair_fail_not_a_relay">%1$s answered, but it doesn't accept pairing. Use the address the relay printed when it started, not the harness's own.</string>
     <string name="pair_fail_rate_limited">Too many attempts. Wait %1$d seconds and try again.</string>
     <string name="pair_fail_rejected">The relay refused that code. Each code works once and expires after a few minutes. Reload the pairing page and try the new one.</string>

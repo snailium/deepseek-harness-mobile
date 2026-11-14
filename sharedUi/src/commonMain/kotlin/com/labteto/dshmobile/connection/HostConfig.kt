@@ -46,6 +46,35 @@ data class HostConfig(
     val relayDeviceId: String? = null,
     /** Epoch millis the device token expires, as the relay reported it at pairing. */
     val relayTokenExpiresAt: Long = 0L,
+    /**
+     * The `dsh-mobile` gateway's own id for this device, shown in its device list.
+     *
+     * Non-null iff this host is a gateway this device paired with, which is why it — and not a
+     * transport flag — is what [isGateway] reads. A gateway reached over plain HTTP on a LAN and one
+     * reached through a TLS tunnel are the same kind of endpoint, and an `https` address this device
+     * never paired with is not one.
+     */
+    val gatewayDeviceId: String? = null,
+    /** The gateway's stable instance id, as it named itself at pairing. */
+    val gatewayInstanceId: String? = null,
+    /**
+     * Base64 DER of the CA the gateway's listener is signed by, when it serves a private one.
+     *
+     * Not a secret — a certificate is public — so it lives here with the rest of the record rather
+     * than in the encrypted store. Null means the listener uses a publicly trusted certificate (a
+     * tunnel, a reverse proxy) and the platform trust store is the whole decision.
+     */
+    val gatewayCaDer: String? = null,
+    /** Lower-case hex SHA-256 of [gatewayCaDer]; what the pairing input was checked against. */
+    val gatewayCaFingerprint: String? = null,
+    /**
+     * The computer installation this gateway credential belongs to, when the gateway named one.
+     *
+     * Distinct from [gatewayInstanceId]: that names a *pairing* — on the LAN it is the CA's
+     * fingerprint, so one machine reached two ways has two of them. This names the machine. Null
+     * until a gateway that supports the capability is asked for it, so older pairings keep working.
+     */
+    val gatewayInstallationId: String? = null,
 ) {
     /** Endpoint identity and display form, including TLS and the reverse-proxy root. */
     val authority: String get() = endpointKey(host, port, useTls, basePath)
@@ -62,6 +91,19 @@ data class HostConfig(
      * not one.
      */
     val isRelay: Boolean get() = relayDeviceId != null
+
+    /**
+     * Whether this endpoint is a paired `dsh-mobile` gateway.
+     *
+     * Mutually exclusive with [isRelay] in practice: the two are different products with different
+     * credential models, and a host that somehow carried both ids would be one this build has no
+     * coherent way to address. Pairing always clears the other side's identity, so the state cannot
+     * arise from this app.
+     */
+    val isGateway: Boolean get() = gatewayDeviceId != null
+
+    /** Whether this endpoint replaces the harness's own session (gateway or relay). */
+    val isCredentialed: Boolean get() = isRelay || isGateway
 
     /** Whether traffic to this endpoint travels in the clear. */
     val isPlaintext: Boolean get() = !useTls
@@ -100,6 +142,23 @@ data class DiscoveredHost(
      * `publicHostnames` away — hiding it would send someone looking for a fault that is not there.
      */
     val hostRefused: Boolean = false,
+    /**
+     * Whether this is a `dsh-mobile` gateway rather than a bare harness.
+     *
+     * A gateway refuses every `/api` call until this device pairs, so like [isRelay] it routes to
+     * pairing instead of connecting.
+     */
+    val isGateway: Boolean = false,
+    /**
+     * The gateway's instance id, when the advertisement carried one.
+     *
+     * On a LAN this is the fingerprint of the CA that signs the listener, so it is also what the
+     * pairing input is checked against — a discovered card and a scanned code agree on it, and a
+     * code for a different computer does not.
+     */
+    val instanceId: String? = null,
+    /** What the computer calls itself in its advertisement. */
+    val deviceName: String? = null,
 ) {
     val authority: String get() = endpointKey(host, port, useTls, basePath)
 
@@ -108,6 +167,9 @@ data class DiscoveredHost(
 
     /** Whether the harness accepted an `/api` call from this device. */
     val trusted: Boolean get() = description != null
+
+    /** Whether this find has to be paired before it can be used — a relay or a gateway. */
+    val isCredentialed: Boolean get() = isRelay || isGateway
 }
 
 /** The three ways the app can reach a harness. Persisted as [AppSettings.connectMode]. */
@@ -143,7 +205,22 @@ object ConnectMode {
  * that mode's one promise — nothing leaves the device — untrue.
  */
 fun HostConfig.belongsTo(mode: String): Boolean = when (mode) {
-    ConnectMode.RELAY -> isRelay
-    ConnectMode.LOOPBACK -> isLoopback && !isRelay
-    else -> !isRelay && !isLoopback
+    // `isCredentialed`, not `isRelay`: a paired gateway is a paired endpoint too, and a gateway
+    // carries no `relayDeviceId` — so matching on the relay alone files every gateway under local
+    // network, which is where the reader is told nothing about how it was actually reached.
+    ConnectMode.RELAY -> isCredentialed
+    ConnectMode.LOOPBACK -> isLoopback && !isCredentialed
+    else -> !isCredentialed && !isLoopback
+}
+
+/**
+ * The same partition for an endpoint a sweep found rather than one this device remembers.
+ *
+ * A discovered relay or gateway is a relay-mode find whatever address it was found at: it refuses
+ * `/api` until paired, so offering it under local network shows a Connect button that cannot work.
+ */
+fun DiscoveredHost.belongsTo(mode: String): Boolean = when (mode) {
+    ConnectMode.RELAY -> isRelay || isGateway
+    ConnectMode.LOOPBACK -> false
+    else -> !isRelay && !isGateway
 }

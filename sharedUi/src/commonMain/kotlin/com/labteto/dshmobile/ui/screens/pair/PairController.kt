@@ -1,6 +1,9 @@
 package com.labteto.dshmobile.ui.screens.pair
 
 import com.labteto.dshmobile.connection.RelayIdentity
+import com.labteto.dshmobile.core.wire.MobileAccess
+import com.labteto.dshmobile.core.wire.MobileAccessInvite
+import com.labteto.dshmobile.core.wire.MobileAccessInviteResult
 import com.labteto.dshmobile.core.wire.ObservedKey
 import com.labteto.dshmobile.core.wire.PairingPayloadResult
 import com.labteto.dshmobile.core.wire.RelayAddress
@@ -46,8 +49,20 @@ class PairController(
 
     fun setUrl(value: String) = _state.update { it.copy(url = value, failure = null) }
 
-    fun setCode(value: String) =
-        _state.update { it.copy(code = value.filter { c -> c.isDigit() }, failure = null) }
+    fun setCode(value: String) {
+        // A relay's code is eight digits and the field keeps it that way. A gateway key is not
+        // digits at all: `dsh2.<64 hex>.<token>` is what the computer's panel puts on the clipboard,
+        // and filtering it down to its digits would leave a code that belongs to nobody — which then
+        // fails as "the relay refused that code", the wrong thing to tell someone who just copied a
+        // fresh one. A complete invitation is kept verbatim; everything else is filtered.
+        val trimmed = value.trim()
+        val next = if (MobileAccess.parsePairingInput(trimmed) is MobileAccessInviteResult.Valid) {
+            trimmed
+        } else {
+            value.filter { c -> c.isDigit() }
+        }
+        _state.update { it.copy(code = next, failure = null) }
+    }
 
     fun setDeviceName(value: String) = _state.update { it.copy(deviceName = value) }
 
@@ -60,6 +75,13 @@ class PairController(
      * single-use and lives for five minutes by default, and a scan is already an unambiguous "yes".
      */
     fun onScanned(text: String) {
+        // A gateway's QR is a different grammar, and it has to be read first: the relay parser would
+        // only say "that isn't a relay pairing code" about a code that is a good one for the other
+        // product.
+        (MobileAccess.parsePairingInput(text) as? MobileAccessInviteResult.Valid)?.let {
+            enrolGateway(it.invite, declared = _state.value.url.trim().ifBlank { null })
+            return
+        }
         when (val parsed = RelayPairing.parsePayload(text)) {
             is PairingPayloadResult.NotAPairingCode ->
                 _state.update { it.copy(failure = PairFailure.NotAPairingCode) }
@@ -83,6 +105,21 @@ class PairController(
     fun submit() {
         val current = _state.value
         val url = current.url.trim()
+        // A gateway invitation arrives two ways: the panel's key pasted into the code field, or a
+        // full pairing link pasted into the address field. The key needs the address beside it; a
+        // link already carries one.
+        (MobileAccess.parsePairingInput(url) as? MobileAccessInviteResult.Valid)?.let {
+            enrolGateway(it.invite, declared = null)
+            return
+        }
+        (MobileAccess.parsePairingInput(current.code.trim()) as? MobileAccessInviteResult.Valid)?.let {
+            if (url.isBlank()) {
+                _state.update { state -> state.copy(failure = PairFailure.AddressRequired) }
+            } else {
+                enrolGateway(it.invite, declared = url)
+            }
+            return
+        }
         if (RelayPairing.address(url) == null) {
             _state.update { it.copy(failure = PairFailure.InvalidUrl) }
             return
@@ -213,6 +250,30 @@ class PairController(
      * Called by the screen as it closes, so reopening pairing later starts from Idle rather than
      * re-firing the close it already handled.
      */
+    /**
+     * Enrol with a `dsh-mobile` gateway.
+     *
+     * The exchange is the platform's (see [PairPorts.enrolGateway]); what belongs here is the screen's
+     * part: the busy stage while it runs, the failure vocabulary when it does not, and the paired
+     * signal plus the connection the rest of the app already knows how to follow.
+     */
+    private fun enrolGateway(invite: MobileAccessInvite, declared: String?) {
+        _state.update {
+            it.copy(stage = PairStage.Claiming, failure = null, url = invite.origin ?: declared ?: it.url)
+        }
+        scope.launch {
+            val label = _state.value.deviceName.ifBlank { ports.deviceName }
+            when (val result = ports.enrolGateway(invite, declared, label)) {
+                is GatewayEnrolment.Enrolled -> {
+                    _state.update { it.copy(stage = PairStage.Paired, paired = result.host, failure = null) }
+                    ports.connect(result.host)
+                }
+                is GatewayEnrolment.Failed -> fail(result.failure)
+                GatewayEnrolment.Unsupported -> fail(PairFailure.GatewayUnsupported)
+            }
+        }
+    }
+
     fun acknowledgePaired() {
         _state.update { it.copy(stage = PairStage.Idle, paired = null) }
     }

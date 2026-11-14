@@ -557,6 +557,10 @@
     <string name="quota_compact_hour">h</string>
     <string name="quota_compact_minute">m</string>
     <string name="quota_other">Other limit</string>
+    <string name="pair_fail_address_required">Enter the computer\'s address, including https://, then use the code again.</string>
+    <string name="pair_fail_gateway_ca">The certificate at %1$s isn\'t the one this code names. Don\'t pair: the code belongs to a different computer, or something else is answering there.</string>
+    <string name="pair_fail_gateway_unsupported">This build can\'t pair with a DSH Mobile gateway on this device.</string>
+    <string name="pair_fail_not_a_gateway">%1$s answered, but nothing there serves the DSH Mobile pairing routes. Check that the dsh-mobile plugin is running on that computer.</string>
     <string name="quota_remaining_percent">%1$s remaining</string>
     <string name="quota_session_title">This session</string>
     <string name="quota_tokens_input">Input</string>

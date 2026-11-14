@@ -134,6 +134,7 @@ class HostsStore @Inject constructor(
         description: HostDescription? = null,
         relay: RelayIdentity? = null,
         basePath: String = "",
+        gateway: GatewayIdentity? = null,
     ): HostConfig {
         val existing = hosts.first().firstOrNull { it.baseUrl == harnessBaseUrl(host, port, relay?.useTls ?: useTls, basePath) }
         val config = HostConfig(
@@ -152,8 +153,19 @@ class HostsStore @Inject constructor(
             // it outranks the caller's `useTls` here rather than sitting beside it.
             useTls = relay?.useTls ?: useTls,
             relayFingerprint = relay?.fingerprint ?: existing?.relayFingerprint,
-            relayDeviceId = relay?.deviceId ?: existing?.relayDeviceId,
-            relayTokenExpiresAt = relay?.tokenExpiresAt ?: existing?.relayTokenExpiresAt ?: 0L,
+            // A gateway pairing replaces the relay identity outright, and vice versa. The two are
+            // different products with different credentials, and a record carrying both would
+            // describe two enrolments of different kinds at once — the same reasoning that makes a
+            // re-pair drop the previous relay's three fields.
+            relayDeviceId = if (gateway != null) null else relay?.deviceId ?: existing?.relayDeviceId,
+            relayTokenExpiresAt = if (gateway != null) 0L else relay?.tokenExpiresAt ?: existing?.relayTokenExpiresAt ?: 0L,
+            gatewayDeviceId = gateway?.deviceId ?: (if (relay != null) null else existing?.gatewayDeviceId),
+            gatewayInstanceId = gateway?.instanceId ?: (if (relay != null) null else existing?.gatewayInstanceId),
+            gatewayCaDer = gateway?.caDer ?: (if (relay != null) null else existing?.gatewayCaDer),
+            gatewayCaFingerprint = gateway?.caFingerprint
+                ?: (if (relay != null) null else existing?.gatewayCaFingerprint),
+            gatewayInstallationId = gateway?.installationId
+                ?: (if (relay != null) null else existing?.gatewayInstallationId),
         )
         upsertHost(config)
         return config

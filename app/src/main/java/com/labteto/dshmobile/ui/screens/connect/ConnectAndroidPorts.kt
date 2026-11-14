@@ -118,6 +118,9 @@ class AndroidConnectNetwork(
     override suspend fun browseRelays(onFound: (DiscoveredHost) -> Unit): List<DiscoveredHost> =
         mdns.browse(onFound = onFound)
 
+    override suspend fun broadcastGateways(onFound: (DiscoveredHost) -> Unit): List<DiscoveredHost> =
+        mdns.broadcastGateways(onFound = onFound)
+
     override suspend fun isOnLocalSubnet(host: String): Boolean = discovery.isOnLocalSubnet(host)
 
     override suspend fun localSubnetLabel(): String? = discovery.localSubnetLabel()

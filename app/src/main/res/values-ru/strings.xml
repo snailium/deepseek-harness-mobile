@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">ч</string>
     <string name="quota_compact_minute">м</string>
     <string name="quota_other">Другой лимит</string>
+    <string name="pair_fail_address_required">Укажите адрес компьютера, включая https://, и снова используйте этот код.</string>
+    <string name="pair_fail_gateway_ca">Сертификат на %1$s не тот, что указан в этом коде. Не сопрягайте: код принадлежит другому компьютеру, или по этому адресу отвечает что-то другое.</string>
+    <string name="pair_fail_gateway_unsupported">Эта сборка не может сопрягаться со шлюзом DSH Mobile на этом устройстве.</string>
+    <string name="pair_fail_not_a_gateway">%1$s ответил, но маршрутов сопряжения DSH Mobile там нет. Проверьте, что плагин dsh-mobile запущен на том компьютере.</string>
     <string name="quota_remaining_percent">Осталось: %1$s</string>
     <string name="quota_session_title">Эта сессия</string>
     <string name="quota_tokens_input">Вход</string>

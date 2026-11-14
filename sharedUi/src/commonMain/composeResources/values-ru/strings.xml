@@ -99,11 +99,15 @@
     <string name="connect_unreachable">Недоступен</string>
     <string name="pair_code_hint">8 цифр</string>
     <string name="pair_code_label">Код сопряжения</string>
+    <string name="pair_fail_address_required">Укажите адрес компьютера, включая https://, и снова используйте этот код.</string>
     <string name="pair_fail_certificate">Ключ по адресу %1$s не совпадает с указанным в коде. Не сопрягайтесь: по этому адресу может отвечать что-то другое.</string>
     <string name="pair_fail_code">Введите код со страницы сопряжения реле.</string>
     <string name="pair_fail_expired">Срок действия кода истёк. Обновите страницу сопряжения реле, чтобы получить новый.</string>
+    <string name="pair_fail_gateway_ca">Сертификат на %1$s не тот, что указан в этом коде. Не сопрягайте: код принадлежит другому компьютеру, или по этому адресу отвечает что-то другое.</string>
+    <string name="pair_fail_gateway_unsupported">Эта сборка не может сопрягаться со шлюзом DSH Mobile на этом устройстве.</string>
     <string name="pair_fail_host_refused">По адресу %1$s работает реле, но оно отклоняет запросы, отправленные на такой адрес, и код даже не был прочитан. Добавьте этот адрес в publicHostnames в cordis.patch.yml реле и перезапустите его или обратитесь к реле по адресу, который оно уже знает.</string>
     <string name="pair_fail_not_a_code">Это не код сопряжения с реле.</string>
+    <string name="pair_fail_not_a_gateway">%1$s ответил, но маршрутов сопряжения DSH Mobile там нет. Проверьте, что плагин dsh-mobile запущен на том компьютере.</string>
     <string name="pair_fail_not_a_relay">%1$s ответил, но не принимает сопряжение. Используйте адрес, который реле показало при запуске, а не адрес самого harness.</string>
     <string name="pair_fail_rate_limited">Слишком много попыток. Подождите %1$d с и повторите.</string>
     <string name="pair_fail_rejected">Реле отклонило этот код. Коды одноразовые и действуют несколько минут. Обновите страницу сопряжения и введите новый.</string>

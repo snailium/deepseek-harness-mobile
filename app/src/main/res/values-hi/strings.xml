@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">घं</string>
     <string name="quota_compact_minute">मि</string>
     <string name="quota_other">अन्य सीमा</string>
+    <string name="pair_fail_address_required">कंप्यूटर का पता डालें (https:// सहित), फिर कोड दोबारा इस्तेमाल करें।</string>
+    <string name="pair_fail_gateway_ca">%1$s पर मौजूद प्रमाणपत्र वह नहीं है जो यह कोड बताता है। पेयर न करें: कोड किसी दूसरे कंप्यूटर का है, या उस पते पर कुछ और जवाब दे रहा है।</string>
+    <string name="pair_fail_gateway_unsupported">यह बिल्ड इस डिवाइस पर DSH Mobile गेटवे के साथ पेयर नहीं कर सकता।</string>
+    <string name="pair_fail_not_a_gateway">%1$s ने जवाब दिया, पर वहाँ DSH Mobile पेयरिंग रूट नहीं हैं। जाँचें कि उस कंप्यूटर पर dsh-mobile प्लगइन चल रहा है।</string>
     <string name="quota_remaining_percent">शेष: %1$s</string>
     <string name="quota_session_title">यह सत्र</string>
     <string name="quota_tokens_input">इनपुट</string>

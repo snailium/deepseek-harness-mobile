@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">小时</string>
     <string name="quota_compact_minute">分</string>
     <string name="quota_other">其他限额</string>
+    <string name="pair_fail_address_required">请填写电脑地址（含 https://），然后重新使用该配对码。</string>
+    <string name="pair_fail_gateway_ca">%1$s 提供的证书与这枚配对码指定的不一致。请勿配对：该码属于另一台电脑，或者该地址上有其他服务在应答。</string>
+    <string name="pair_fail_gateway_unsupported">此版本无法在本设备上与 DSH Mobile 网关配对。</string>
+    <string name="pair_fail_not_a_gateway">%1$s 有响应，但未提供 DSH Mobile 配对接口。请确认那台电脑上的 dsh-mobile 插件正在运行。</string>
     <string name="quota_remaining_percent">剩余：%1$s</string>
     <string name="quota_session_title">本次会话</string>
     <string name="quota_tokens_input">输入</string>

@@ -83,6 +83,27 @@ sealed interface PairFailure {
     /** The key at the address is not the one the QR named. */
     data class CertificateMismatch(val authority: String) : PairFailure
 
+    /**
+     * A `dsh-mobile` pairing input with nowhere to point it.
+     *
+     * A bare `dsh1.`/`dsh2.` key names *what* to pair with and not *where*; the address field is what
+     * supplies the rest, and asking for it is not a failure of the code.
+     */
+    data object AddressRequired : PairFailure
+
+    /** The address answered, but not as a gateway: the metadata route is the tell. */
+    data class NotAGateway(val authority: String) : PairFailure
+
+    /**
+     * The certificate at the address is not the one the invitation named.
+     *
+     * Only reachable for a LAN gateway, whose instance id *is* the fingerprint of its CA.
+     */
+    data class GatewayCaMismatch(val authority: String) : PairFailure
+
+    /** This platform cannot pair with a gateway at all. */
+    data object GatewayUnsupported : PairFailure
+
     /** The typed address is not a URL this app can address. */
     data object InvalidUrl : PairFailure
 

@@ -99,11 +99,15 @@
     <string name="connect_unreachable">غير قابل للوصول</string>
     <string name="pair_code_hint">8 أرقام</string>
     <string name="pair_code_label">رمز الاقتران</string>
+    <string name="pair_fail_address_required">أدخل عنوان الحاسوب بما في ذلك https:// ثم استخدم الرمز مرة أخرى.</string>
     <string name="pair_fail_certificate">المفتاح على %1$s ليس المفتاح الذي يذكره هذا الرمز. لا تُجرِ الاقتران، فقد يكون جهاز آخر يردّ على ذلك العنوان.</string>
     <string name="pair_fail_code">اكتب الرمز الظاهر في صفحة اقتران المُرحِّل.</string>
     <string name="pair_fail_expired">انتهت صلاحية هذا الرمز. أعد تحميل صفحة اقتران المُرحِّل للحصول على رمز جديد.</string>
+    <string name="pair_fail_gateway_ca">الشهادة على %1$s ليست التي يحددها هذا الرمز. لا تُقترن: الرمز يخص حاسوبًا آخر، أو أن شيئًا آخر يستجيب على ذلك العنوان.</string>
+    <string name="pair_fail_gateway_unsupported">هذا الإصدار لا يستطيع الاقتران ببوابة DSH Mobile على هذا الجهاز.</string>
     <string name="pair_fail_host_refused">‏%1$s مُرحِّل فعلًا، لكنه يرفض الطلبات الموجَّهة بهذا العنوان، ولم يقرأ الرمز أصلًا. أضف هذا العنوان إلى publicHostnames في ملف cordis.patch.yml الخاص بالمُرحِّل وأعد التشغيل، أو صِل إليه بعنوان يعرفه.</string>
     <string name="pair_fail_not_a_code">هذا ليس رمز اقتران مُرحِّل.</string>
+    <string name="pair_fail_not_a_gateway">%1$s استجاب، لكن لا توجد لديه مسارات اقتران DSH Mobile. تحقق من أن إضافة dsh-mobile تعمل على ذلك الحاسوب.</string>
     <string name="pair_fail_not_a_relay">استجاب %1$s لكنه لا يقبل الاقتران. استخدم العنوان الذي طبعه المُرحِّل عند بدء التشغيل، لا عنوان harness نفسه.</string>
     <string name="pair_fail_rate_limited">محاولات كثيرة جدًا. انتظر %1$d ثانية ثم أعد المحاولة.</string>
     <string name="pair_fail_rejected">رفض المُرحِّل هذا الرمز. تُستخدم الرموز مرة واحدة وتنتهي خلال دقائق. أعد تحميل صفحة الاقتران وجرّب الرمز الجديد.</string>

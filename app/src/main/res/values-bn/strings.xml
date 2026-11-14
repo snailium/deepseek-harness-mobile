@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">ঘ</string>
     <string name="quota_compact_minute">মি</string>
     <string name="quota_other">অন্য সীমা</string>
+    <string name="pair_fail_address_required">কম্পিউটারের ঠিকানা লিখুন (https:// সহ), তারপর কোডটি আবার ব্যবহার করুন।</string>
+    <string name="pair_fail_gateway_ca">%1$s-এ থাকা সার্টিফিকেট এই কোডে বলা সার্টিফিকেট নয়। পেয়ার করবেন না: কোডটি অন্য কম্পিউটারের, অথবা ওই ঠিকানায় অন্য কিছু উত্তর দিচ্ছে।</string>
+    <string name="pair_fail_gateway_unsupported">এই বিল্ড এই ডিভাইসে DSH Mobile গেটওয়ের সঙ্গে পেয়ার করতে পারে না।</string>
+    <string name="pair_fail_not_a_gateway">%1$s উত্তর দিয়েছে, কিন্তু সেখানে DSH Mobile পেয়ারিং রুট নেই। ওই কম্পিউটারে dsh-mobile প্লাগইন চলছে কিনা দেখুন।</string>
     <string name="quota_remaining_percent">অবশিষ্ট: %1$s</string>
     <string name="quota_session_title">এই সেশন</string>
     <string name="quota_tokens_input">ইনপুট</string>

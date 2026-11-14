@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">h</string>
     <string name="quota_compact_minute">min</string>
     <string name="quota_other">Otro límite</string>
+    <string name="pair_fail_address_required">Introduce la dirección del ordenador, incluido https://, y vuelve a usar el código.</string>
+    <string name="pair_fail_gateway_ca">El certificado en %1$s no es el que indica este código. No emparejes: el código pertenece a otro ordenador o algo más está respondiendo en esa dirección.</string>
+    <string name="pair_fail_gateway_unsupported">Esta compilación no puede emparejarse con una puerta de enlace de DSH Mobile en este dispositivo.</string>
+    <string name="pair_fail_not_a_gateway">%1$s respondió, pero no ofrece las rutas de emparejamiento de DSH Mobile. Comprueba que el plugin dsh-mobile se esté ejecutando en ese ordenador.</string>
     <string name="quota_remaining_percent">Restante: %1$s</string>
     <string name="quota_session_title">Esta sesión</string>
     <string name="quota_tokens_input">Entrada</string>

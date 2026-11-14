@@ -301,9 +301,14 @@ class ConnectController(
             //     connected to without the user typing a code, so auto-connect has nothing to do
             //     with one.
             if (settings.autoConnectRelay) {
-                val known = store.hosts.first().filter { it.isRelay }
+                // `isCredentialed`: a paired gateway is as much a relay-mode endpoint as a paired
+                // relay, and leaving it out made relay auto-connect skip exactly the hosts this
+                // layer exists to reach.
+                val known = store.hosts.first().filter { it.isCredentialed }
                 if (known.isNotEmpty()) {
-                    val advertised = network.browseRelays().map { it.authority }.toSet()
+                    val advertised = (
+                        network.browseRelays() + network.broadcastGateways()
+                        ).map { it.authority }.toSet()
                     val match = known.firstOrNull { it.authority in advertised }
                     if (match != null) connectTo(match)
                 }
@@ -580,7 +585,11 @@ class ConnectController(
             }
         }
         val advertised = network.browseRelays(onFound = report)
-        if (advertised.isEmpty()) network.scanForRelays(onFound = report)
+        // Broadcast runs after the browse rather than beside it, so a gateway's card does not race
+        // its own mDNS record into the list twice; both stream to the same place, and the sweep is
+        // skipped only when neither turned anything up.
+        val broadcast = network.broadcastGateways(onFound = report)
+        if (advertised.isEmpty() && broadcast.isEmpty()) network.scanForRelays(onFound = report)
     }
 
     /** Stop a sweep in flight, keeping anything it has already turned up. */
@@ -619,7 +628,7 @@ class ConnectController(
         preflight.start(scope) {
             val remembered = store.hosts.first()
             ensureActive()
-            val paired = remembered.firstOrNull { it.authority == authority && it.isRelay }
+            val paired = remembered.firstOrNull { it.authority == authority && it.isCredentialed }
             // A remembered direct host is probed through its record too: that is where its
             // session cookie lives, and an anonymous probe of a harness this phone is signed in
             // to answers 401 — which used to read as "sign in again" right after signing in.
@@ -671,7 +680,14 @@ class ConnectController(
                         // ordinary sign-in failure, which offers the dialog for a fresh one.
                     }
                 }
-                fail(ConnectFailure.from(outcome, relay = paired != null), authority)
+                fail(
+                    ConnectFailure.from(
+                        outcome,
+                        relay = paired?.isRelay == true,
+                        gateway = paired?.isGateway == true,
+                    ),
+                    authority,
+                )
                 return@start
             }
             if (paired != null) {

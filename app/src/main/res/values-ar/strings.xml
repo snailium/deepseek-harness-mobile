@@ -549,6 +549,10 @@
     <string name="quota_compact_hour">س</string>
     <string name="quota_compact_minute">د</string>
     <string name="quota_other">حد آخر</string>
+    <string name="pair_fail_address_required">أدخل عنوان الحاسوب بما في ذلك https:// ثم استخدم الرمز مرة أخرى.</string>
+    <string name="pair_fail_gateway_ca">الشهادة على %1$s ليست التي يحددها هذا الرمز. لا تُقترن: الرمز يخص حاسوبًا آخر، أو أن شيئًا آخر يستجيب على ذلك العنوان.</string>
+    <string name="pair_fail_gateway_unsupported">هذا الإصدار لا يستطيع الاقتران ببوابة DSH Mobile على هذا الجهاز.</string>
+    <string name="pair_fail_not_a_gateway">%1$s استجاب، لكن لا توجد لديه مسارات اقتران DSH Mobile. تحقق من أن إضافة dsh-mobile تعمل على ذلك الحاسوب.</string>
     <string name="quota_remaining_percent">المتبقي: %1$s</string>
     <string name="quota_session_title">هذه الجلسة</string>
     <string name="quota_tokens_input">الإدخال</string>

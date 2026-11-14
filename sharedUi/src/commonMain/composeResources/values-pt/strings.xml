@@ -99,11 +99,15 @@
     <string name="connect_unreachable">Inacessível</string>
     <string name="pair_code_hint">8 dígitos</string>
     <string name="pair_code_label">Código de pareamento</string>
+    <string name="pair_fail_address_required">Introduza o endereço do computador, incluindo https://, e use o código novamente.</string>
     <string name="pair_fail_certificate">A chave em %1$s não é a indicada por este código. Não pareie. Outra coisa pode estar respondendo nesse endereço.</string>
     <string name="pair_fail_code">Digite o código exibido na página de pareamento do relay.</string>
     <string name="pair_fail_expired">Esse código expirou. Recarregue a página de pareamento do relay para obter um novo.</string>
+    <string name="pair_fail_gateway_ca">O certificado em %1$s não é o indicado por este código. Não emparelhe: o código pertence a outro computador, ou algo mais está a responder nesse endereço.</string>
+    <string name="pair_fail_gateway_unsupported">Esta versão não consegue emparelhar com um gateway DSH Mobile neste dispositivo.</string>
     <string name="pair_fail_host_refused">%1$s é um relay, mas recusa requisições feitas por esse endereço, então nunca leu o código. Adicione esse endereço a publicHostnames no cordis.patch.yml do relay e reinicie, ou acesse o relay por um endereço que ele já conheça.</string>
     <string name="pair_fail_not_a_code">Isso não é um código de pareamento de relay.</string>
+    <string name="pair_fail_not_a_gateway">%1$s respondeu, mas não serve as rotas de emparelhamento do DSH Mobile. Verifique se o plugin dsh-mobile está em execução nesse computador.</string>
     <string name="pair_fail_not_a_relay">%1$s respondeu, mas não aceita pareamento. Use o endereço que o relay imprimiu ao iniciar, não o do próprio harness.</string>
     <string name="pair_fail_rate_limited">Tentativas demais. Espere %1$d segundos e tente de novo.</string>
     <string name="pair_fail_rejected">O relay recusou esse código. Cada código vale uma vez só e expira em alguns minutos. Recarregue a página de pareamento e use o novo.</string>

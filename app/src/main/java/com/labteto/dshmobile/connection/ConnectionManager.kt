@@ -118,10 +118,14 @@ class ConnectionManager @Inject constructor(
         override fun onGenerationFailed(attempt: Int, failure: GenerationFailure) {
             val host = activeHost
             _state.value = _state.value.copy(
-                failure = ConnectFailure.from(failure, relay = host?.isRelay == true),
+                failure = ConnectFailure.from(
+                    failure,
+                    relay = host?.isRelay == true,
+                    gateway = host?.isGateway == true,
+                ),
                 attempts = attempt,
             )
-            if (host != null && isTerminalForRelay(host, failure)) stopRetrying()
+            if (host != null && isTerminalForCredential(host, failure)) stopRetrying()
         }
     }
 
@@ -195,8 +199,11 @@ class ConnectionManager @Inject constructor(
      * is to retry forever, which against a relay that revoked this device is a request every few
      * seconds until the app is killed.
      */
-    private fun isTerminalForRelay(host: HostConfig, failure: GenerationFailure): Boolean {
-        if (!host.isRelay) return false
+    private fun isTerminalForCredential(host: HostConfig, failure: GenerationFailure): Boolean {
+        // `isCredentialed`, not `isRelay`: a paired gateway reaches the same dead end when its
+        // device token has been revoked, and retrying against it is the same request every few
+        // seconds until the app is killed.
+        if (!host.isCredentialed) return false
         val kind = when (failure) {
             is GenerationFailure.MuxFailed -> failure.kind
             is GenerationFailure.ReadyFailed -> TransportFailures.of(failure.error)
